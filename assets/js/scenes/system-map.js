@@ -19,13 +19,13 @@ const NODES = [
     { id: 'chat', label: 'Chat', layer: 'Services', u: -2.9, v: -0.1, tone: 'accent',
         text: 'NestJS, over WebSocket. Checks sessions in Redis; asks the API if none is usable.' },
     { id: 'api', label: 'API', layer: 'Services', u: 0.7, v: -0.1, tone: 'accent',
-        text: 'Spring Boot. Stores data in PostgreSQL, caches in Redis, sends email via SES.' },
+        text: 'Spring Boot. PostgreSQL data, Redis cache, SES email. Signs S3 uploads.' },
     { id: 'redis', label: 'Redis', layer: 'Data', u: -1.1, v: -2, tone: 'warn',
         text: 'Session cache, plus category and location caches for the API.' },
     { id: 'postgres', label: 'PostgreSQL', layer: 'Data', u: -1.1, v: -4.3, tone: 'accent-2',
         text: 'marketmate for the API, mm_chat for chat. Session source of truth on a Redis miss.' },
     { id: 's3', label: 'S3', layer: 'AWS', u: 4.3, v: 4, tone: 'warn',
-        text: 'Stores images, uploaded by the browser with a presigned URL.' },
+        text: 'Stores images. Presigned browser uploads; the API uploads profile images if those fail.' },
     { id: 'ses', label: 'SES', layer: 'AWS', u: 4.3, v: 0.2, tone: 'warn',
         text: 'Sends the API\u2019s OTP and notification email.' },
     { id: 'prometheus', label: 'Prometheus', layer: 'Monitoring', u: 1.9, v: -2.7, tone: 'text-muted',
@@ -38,7 +38,7 @@ const LAYERS = [
     { label: 'Apps', u: -3, v: 4.2 },
     { label: 'Services', u: -3.25, v: 1.6 },
     { label: 'Data', u: -3.2, v: -4.3 },
-    { label: 'AWS', u: 4.3, v: 2 },
+    { label: 'AWS', u: 4.9, v: 2 },
     { label: 'Monitoring', u: 3.1, v: -4.3 },
 ];
 
@@ -54,6 +54,7 @@ const EDGES = [
     { from: 'app', to: 's3', bend: [0, 0.4] },
     { from: 'api', to: 'ses' },
     { from: 'chat', to: 'api', kind: 'fallback' },
+    { from: 'api', to: 's3', kind: 'fallback', bend: [2.7, -1.6] },
     { from: 'prometheus', to: 'api', kind: 'monitor' },
     { from: 'grafana', to: 'prometheus', kind: 'monitor' },
 ];
