@@ -38,7 +38,7 @@ const EDGES = [
     { from: 'app', to: 's3' },
 ];
 
-const HINT = 'MarketMate request paths. Select a part to trace it.';
+const HINT = 'Select a part to trace its request paths.';
 
 function ground(u, v) {
     const depth = v / Math.sin(ELEVATION);

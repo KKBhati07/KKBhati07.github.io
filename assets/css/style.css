@@ -434,6 +434,10 @@ main:focus {
     color: var(--text-muted);
 }
 
+.scene-hero.is-live + .scene-caption .scene-caption__legend {
+    display: none;
+}
+
 .system-map-svg text {
     fill: var(--text);
     font: 600 19px "Source Sans 3", "Segoe UI", sans-serif;
@@ -1511,7 +1515,7 @@ a.note-card-cta:hover {
     }
 
     .scene-route {
-        height: 360px;
+        height: 430px;
     }
 
     .work-card {

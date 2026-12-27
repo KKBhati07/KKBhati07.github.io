@@ -12,19 +12,22 @@ const WIDTH = 20;
 const DEPTH = 12;
 const DRAW_SECONDS = 1.4;
 
-const toWorld = (point, y = 0) => new Vector3(point.x - WIDTH / 2, y, DEPTH / 2 - point.y);
+// Narrow screens are width-limited, so the drawing is stretched in depth to use the spare height.
+// Display only: distances come from routing.js.
+let stretch = 1;
+const toWorld = (point, y = 0) => new Vector3(point.x - WIDTH / 2, y, (DEPTH / 2 - point.y) * stretch);
 
 function ground(colors) {
     const group = new Group();
-    const plane = new Mesh(new PlaneGeometry(WIDTH + 1.2, DEPTH + 1.2),
+    const plane = new Mesh(new PlaneGeometry(WIDTH + 1.2, DEPTH * stretch + 1.2),
         new MeshStandardMaterial({ color: colors.surface, roughness: 0.95 }));
     plane.rotation.x = -Math.PI / 2;
     plane.position.y = -0.05;
     group.add(plane);
 
     const points = [];
-    for (let x = -WIDTH / 2; x <= WIDTH / 2; x += 2) points.push(x, 0, -DEPTH / 2, x, 0, DEPTH / 2);
-    for (let z = -DEPTH / 2; z <= DEPTH / 2; z += 2) points.push(-WIDTH / 2, 0, z, WIDTH / 2, 0, z);
+    for (let x = -WIDTH / 2; x <= WIDTH / 2; x += 2) points.push(x, 0, -DEPTH / 2 * stretch, x, 0, DEPTH / 2 * stretch);
+    for (let z = -DEPTH / 2; z <= DEPTH / 2; z += 2) points.push(-WIDTH / 2, 0, z * stretch, WIDTH / 2, 0, z * stretch);
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new Float32BufferAttribute(points, 3));
     group.add(new LineSegments(geometry, new LineBasicMaterial({ color: colors.border, transparent: true, opacity: 0.7 })));
@@ -61,6 +64,7 @@ export function mount(element, options) {
     const stage = createStage(element, { ...options, name: 'route-planner' });
     const { scene, camera, colors, labels, signal } = stage;
     const tones = [colors.accent, colors['accent-2'], colors.warn];
+    stretch = element.clientWidth < 500 ? 1.4 : 1;
     scene.add(ground(colors));
 
     const first = greedy();
@@ -219,7 +223,7 @@ export function mount(element, options) {
     }
 
     function resize(width, height) {
-        zoom = Math.min((width - 24) / (WIDTH + 1.2), (height - 40) / (DEPTH * Math.sin(ELEVATION) + 0.6));
+        zoom = Math.min((width - 24) / (WIDTH + 1.2), (height - 40) / (DEPTH * stretch * Math.sin(ELEVATION) + 0.6));
         camera.left = -width / zoom / 2;
         camera.right = width / zoom / 2;
         camera.top = height / zoom / 2;
