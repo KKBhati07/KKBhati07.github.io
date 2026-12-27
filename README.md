@@ -19,7 +19,7 @@ https://KKBhati07.github.io
 
 ```
 index.html                 Home: hero, work, experience, notes, about, skills, contact
-projects/                  Case studies: MarketMate, Switchboard, Auto Planner, Alphabet Music API
+projects/                  Case studies: MarketMate, IvatiAI, Auto Planner, Alphabet Music API
 notes/                     Engineering notes
 assets/css/style.css       Site styles
 assets/css/scenes.css      3D scene styles
@@ -34,7 +34,7 @@ assets/resume/             Resume PDF
 
 - Dark theme with a scroll progress bar and active-section navigation
 - Project cards linking to separate case study pages, with an image lightbox
-- 3D MarketMate system map (home and case study), Switchboard call flow and route planner scenes, with static SVG fallbacks
+- 3D MarketMate system map (home and case study), IvatiAI call flow and route planner scenes, with static SVG fallbacks
 - Keyboard support, reduced-motion support, and content that stays readable without JavaScript
 
 ## Projects Overview
@@ -67,7 +67,7 @@ Music management backend with Android client integration.
 - JWT authentication
 - Android app consumes API and persists data
 
-### Switchboard
+### IvatiAI
 
 An AI assistant that answers and screens forwarded phone calls and shows a live transcript. Personal project, live at [app.ivatiai.live](https://app.ivatiai.live/), in a private repository.
 

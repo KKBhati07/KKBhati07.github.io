@@ -4,16 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="An AI assistant that answers and screens forwarded phone calls and shows a live transcript. A personal project running on AWS.">
-    <title>Switchboard | Kanishk Bhati</title>
+    <title>IvatiAI | Kanishk Bhati</title>
     <link rel="canonical" href="https://kkbhati07.github.io/projects/switchboard.html">
 
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="Kanishk Bhati">
-    <meta property="og:title" content="Switchboard">
+    <meta property="og:title" content="IvatiAI">
     <meta property="og:description" content="An AI assistant that answers and screens forwarded phone calls and shows a live transcript. A personal project running on AWS.">
     <meta property="og:url" content="https://kkbhati07.github.io/projects/switchboard.html">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Switchboard">
+    <meta name="twitter:title" content="IvatiAI">
     <meta name="twitter:description" content="An AI assistant that answers and screens forwarded phone calls and shows a live transcript. A personal project running on AWS.">
 
     <meta name="theme-color" content="#0a0f1c">
@@ -59,10 +59,10 @@
             <div class="content-wrap">
                 <a class="note-back-link" href="../index.html#projects">← All work</a>
                 <p class="note-category">AI Voice Call Screening</p>
-                <h1>Switchboard</h1>
+                <h1>IvatiAI</h1>
                 <p class="note-article-meta">Personal project · Full-stack · Live in production</p>
                 <div class="case-links">
-                    <a class="button button-primary button-sm" href="https://app.ivatiai.live/" target="_blank" rel="noopener">Live App<span class="visually-hidden">: Switchboard</span></a>
+                    <a class="button button-primary button-sm" href="https://app.ivatiai.live/" target="_blank" rel="noopener">Live App<span class="visually-hidden">: IvatiAI</span></a>
                 </div>
             </div>
         </header>
@@ -72,8 +72,8 @@
                 <div class="content-wrap case-row">
                     <h2>Overview</h2>
                     <div class="case-content">
-                        <p>Switchboard is an AI assistant that answers and screens forwarded phone calls on your behalf. It talks to the caller and shows you a live transcript.</p>
-                        <p>It is a personal project I started in October 2026. The source is in a private repository.</p>
+                        <p>IvatiAI is an AI assistant that answers and screens forwarded phone calls on your behalf. It talks to the caller and shows you a live transcript.</p>
+                        <p>It is a personal project I started in October 2026 under the internal name Switchboard. The source is in a private repository.</p>
                     </div>
                 </div>
             </section>
@@ -92,7 +92,7 @@
                     <h2>Architecture</h2>
                     <div class="scene scene-system" data-scene="call-flow">
                         <div class="scene-fallback">
-                            <svg class="system-map-svg" viewBox="0 0 720 620" role="img" aria-label="Switchboard call flow. A caller rings your phone, and carrier forwarding sends the call to LiveKit after the API has screened it. LiveKit exchanges audio with the voice agent and sends the live transcript to the web app and mobile app. The API routes the call and dispatches the agent. The voice agent sends final transcript segments and the end reason to the API. The web app and mobile app call the API over REST. The API stores data in PostgreSQL. The web app uploads profile pictures to S3 with a presigned URL." preserveAspectRatio="xMidYMid meet">
+                            <svg class="system-map-svg" viewBox="0 0 720 620" role="img" aria-label="IvatiAI call flow. A caller rings your phone, and carrier forwarding sends the call to LiveKit after the API has screened it. LiveKit exchanges audio with the voice agent and sends the live transcript to the web app and mobile app. The API routes the call and dispatches the agent. The voice agent sends final transcript segments and the end reason to the API. The web app and mobile app call the API over REST. The API stores data in PostgreSQL. The web app uploads profile pictures to S3 with a presigned URL." preserveAspectRatio="xMidYMid meet">
                                 <path class="map-edge" d="M80 50L304 50"/><path class="map-edge" d="M304 50L381 182"/><path class="map-edge" d="M381 182L209 296"/><path class="map-edge map-fallback" d="M381 182Q640 190 639 398"/><path class="map-edge map-fallback" d="M381 182L458 314"/><path class="map-edge map-monitor" d="M321 446L381 182"/><path class="map-edge map-monitor" d="M209 296L321 446"/><path class="map-edge map-monitor" d="M639 398L321 446"/><path class="map-edge map-monitor" d="M458 314L321 446"/><path class="map-edge map-monitor" d="M321 446L304 578"/><path class="map-edge map-monitor" d="M639 398L527 536"/>
                                 <rect class="map-depth" x="33" y="37" width="108" height="44" rx="10"/><rect class="map-node map-app" x="26" y="28" width="108" height="44" rx="10"/><text x="80" y="57" text-anchor="middle">Caller</text><rect class="map-depth" x="239" y="37" width="144" height="44" rx="10"/><rect class="map-node map-app" x="232" y="28" width="144" height="44" rx="10"/><text x="304" y="57" text-anchor="middle">Your phone</text><rect class="map-depth" x="326" y="169" width="124" height="44" rx="4"/><rect class="map-node map-svc" x="319" y="160" width="124" height="44" rx="4"/><text x="381" y="189" text-anchor="middle">LiveKit</text><rect class="map-depth" x="142" y="283" width="148" height="44" rx="4"/><rect class="map-node map-svc" x="135" y="274" width="148" height="44" rx="4"/><text x="209" y="303" text-anchor="middle">Voice agent</text><rect class="map-depth" x="274" y="433" width="108" height="44" rx="4"/><rect class="map-node map-svc" x="267" y="424" width="108" height="44" rx="4"/><text x="321" y="453" text-anchor="middle">API</text><rect class="map-depth" x="584" y="385" width="124" height="44" rx="10"/><rect class="map-node map-app" x="577" y="376" width="124" height="44" rx="10"/><text x="639" y="405" text-anchor="middle">Web app</text><rect class="map-depth" x="393" y="301" width="144" height="44" rx="10"/><rect class="map-node map-app" x="386" y="292" width="144" height="44" rx="10"/><text x="458" y="321" text-anchor="middle">Mobile app</text><rect class="map-depth" x="243" y="565" width="136" height="44" rx="22"/><rect class="map-node map-store" x="236" y="556" width="136" height="44" rx="22"/><text x="304" y="585" text-anchor="middle">PostgreSQL</text><rect class="map-depth" x="480" y="523" width="108" height="44" rx="12"/><rect class="map-node map-aws" x="473" y="514" width="108" height="44" rx="12"/><text x="527" y="543" text-anchor="middle">S3</text>
                                 <text class="map-layer" x="80" y="130" text-anchor="middle">PHONE</text><text class="map-layer" x="80" y="400" text-anchor="middle">SERVICES</text><text class="map-layer" x="639" y="300" text-anchor="middle">APPS</text><text class="map-layer" x="110" y="583" text-anchor="middle">DATA</text>
@@ -148,7 +148,7 @@
                 <div class="content-wrap case-row">
                     <h2>Deployment</h2>
                     <div class="case-content">
-                        <p>Switchboard is deployed to production on AWS. The API, voice agent and PostgreSQL run on an EC2 instance with Docker Compose, with Nginx in front of the API.</p>
+                        <p>IvatiAI is deployed to production on AWS. The API, voice agent and PostgreSQL run on an EC2 instance with Docker Compose, with Nginx in front of the API.</p>
                         <p>The web app is served from S3 through CloudFront. The AWS setup is defined in Terraform, including IAM and monitoring alarms. Local development uses Docker Compose too.</p>
                     </div>
                 </div>
