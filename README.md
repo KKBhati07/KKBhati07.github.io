@@ -69,11 +69,11 @@ Music management backend with Android client integration.
 
 ### Switchboard
 
-An AI assistant that answers and screens forwarded phone calls and shows a live transcript. Personal project, in development, in a private repository.
+An AI assistant that answers and screens forwarded phone calls and shows a live transcript. Personal project, live at [app.ivatiai.live](https://app.ivatiai.live/), in a private repository.
 
 - Python LiveKit voice agent, Django REST Framework API, PostgreSQL
 - React web app and React Native (Expo) mobile app with shared TypeScript packages
-- Docker Compose locally; AWS infrastructure defined in Terraform
+- Runs on AWS (EC2 with Docker Compose, S3 and CloudFront), defined in Terraform
 
 ## Run Locally
 

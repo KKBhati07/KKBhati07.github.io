@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="An AI assistant that answers and screens forwarded phone calls and shows a live transcript. A personal project in development.">
+    <meta name="description" content="An AI assistant that answers and screens forwarded phone calls and shows a live transcript. A personal project running on AWS.">
     <title>Switchboard | Kanishk Bhati</title>
     <link rel="canonical" href="https://kkbhati07.github.io/projects/switchboard.html">
 
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="Kanishk Bhati">
     <meta property="og:title" content="Switchboard">
-    <meta property="og:description" content="An AI assistant that answers and screens forwarded phone calls and shows a live transcript. A personal project in development.">
+    <meta property="og:description" content="An AI assistant that answers and screens forwarded phone calls and shows a live transcript. A personal project running on AWS.">
     <meta property="og:url" content="https://kkbhati07.github.io/projects/switchboard.html">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Switchboard">
-    <meta name="twitter:description" content="An AI assistant that answers and screens forwarded phone calls and shows a live transcript. A personal project in development.">
+    <meta name="twitter:description" content="An AI assistant that answers and screens forwarded phone calls and shows a live transcript. A personal project running on AWS.">
 
     <meta name="theme-color" content="#0a0f1c">
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -60,7 +60,10 @@
                 <a class="note-back-link" href="../index.html#projects">← All work</a>
                 <p class="note-category">AI Voice Call Screening</p>
                 <h1>Switchboard</h1>
-                <p class="note-article-meta">Personal project · Full-stack · In development</p>
+                <p class="note-article-meta">Personal project · Full-stack · Live in production</p>
+                <div class="case-links">
+                    <a class="button button-primary button-sm" href="https://app.ivatiai.live/" target="_blank" rel="noopener">Live Demo<span class="visually-hidden">: Switchboard</span></a>
+                </div>
             </div>
         </header>
 
@@ -143,10 +146,10 @@
             </section>
             <section class="case-section">
                 <div class="content-wrap case-row">
-                    <h2>Where it stands</h2>
+                    <h2>Deployment</h2>
                     <div class="case-content">
-                        <p>Switchboard is in development. It runs locally with Docker Compose.</p>
-                        <p>The AWS setup is defined in Terraform: EC2, S3, CloudFront, IAM and monitoring alarms, with Nginx in front of the API.</p>
+                        <p>Switchboard is deployed to production on AWS. The API, voice agent and PostgreSQL run on an EC2 instance with Docker Compose, with Nginx in front of the API.</p>
+                        <p>The web app is served from S3 through CloudFront. The AWS setup is defined in Terraform, including IAM and monitoring alarms. Local development uses Docker Compose too.</p>
                     </div>
                 </div>
             </section>
