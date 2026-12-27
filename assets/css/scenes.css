@@ -108,6 +108,35 @@
     border-top: 2px dashed var(--warn, #fbbf24);
 }
 
+.scene-3d__key--monitor::before {
+    border-top: 2px dotted var(--text-muted, #b3c0d4);
+}
+
+.scene-3d__layer {
+    color: var(--text-muted, #b3c0d4);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.8;
+}
+
+.scene.is-narrow .scene-3d__layer {
+    display: none;
+}
+
+@media (max-width: 420px) {
+    .scene-3d__node {
+        padding-inline: 0.4rem;
+        font-size: 0.6875rem;
+    }
+
+    .scene-3d__layer {
+        font-size: 0.5625rem;
+        letter-spacing: 0.06em;
+    }
+}
+
 .scene-3d--system-map .scene-3d__caption {
     min-height: 2.7em;
     text-align: center;

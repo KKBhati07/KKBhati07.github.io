@@ -1,4 +1,4 @@
-// MarketMate as a small isometric diagram. Edges follow the engineering notes.
+// MarketMate as a small isometric diagram. Edges follow the mm-infra architecture notes.
 import {
     AdditiveBlending, BoxGeometry, BufferGeometry, CylinderGeometry, EdgesGeometry, Float32BufferAttribute,
     Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, OctahedronGeometry,
@@ -10,35 +10,64 @@ const AZIMUTH = -Math.PI / 6;
 const ELEVATION = 0.64;
 
 // u and v are screen-aligned positions; they are converted to the ground plane below.
+// Labels hang under their node, and no two edges cross: keep both true when moving things.
 const NODES = [
-    { id: 'admin', label: 'Admin panel', u: -3.05, v: 2.7, tone: 'accent-2',
-        text: 'Admin web app in the frontend monorepo. It calls the API.' },
-    { id: 'app', label: 'Main app', u: 0.15, v: 3.15, tone: 'accent-2',
-        text: 'Angular SSR app. Calls the API, uses chat and uploads images to S3.' },
-    { id: 's3', label: 'S3', u: 3.15, v: 2.15, tone: 'warn',
+    { id: 'app', label: 'Main app', layer: 'Apps', u: -1.4, v: 4, tone: 'accent-2',
+        text: 'Angular SSR. REST to the API, WebSocket to chat, presigned upload to S3.' },
+    { id: 'admin', label: 'Admin panel', layer: 'Apps', u: 2.2, v: 2.7, tone: 'accent-2',
+        text: 'Admin web app. Calls the API over REST.' },
+    { id: 'chat', label: 'Chat', layer: 'Services', u: -2.9, v: -0.1, tone: 'accent',
+        text: 'NestJS, over WebSocket. Checks sessions in Redis; asks the API if none is usable.' },
+    { id: 'api', label: 'API', layer: 'Services', u: 0.7, v: -0.1, tone: 'accent',
+        text: 'Spring Boot. Stores data in PostgreSQL, caches in Redis, sends email via SES.' },
+    { id: 'redis', label: 'Redis', layer: 'Data', u: -1.1, v: -2, tone: 'warn',
+        text: 'Session cache, plus category and location caches for the API.' },
+    { id: 'postgres', label: 'PostgreSQL', layer: 'Data', u: -1.1, v: -4.3, tone: 'accent-2',
+        text: 'marketmate for the API, mm_chat for chat. Session source of truth on a Redis miss.' },
+    { id: 's3', label: 'S3', layer: 'AWS', u: 4.3, v: 4, tone: 'warn',
         text: 'Stores images, uploaded by the browser with a presigned URL.' },
-    { id: 'api', label: 'API', u: -1.6, v: -0.05, tone: 'accent',
-        text: 'Spring Boot API. Owns authentication and signs S3 uploads.' },
-    { id: 'chat', label: 'Chat', u: 2.2, v: 0.05, tone: 'accent',
-        text: 'NestJS chat service. Checks sessions in Redis, and asks the API on a miss.' },
-    { id: 'postgres', label: 'PostgreSQL', u: -3.0, v: -2.45, tone: 'accent-2',
-        text: 'Source of truth for sessions. The API falls back to it on a Redis miss.' },
-    { id: 'redis', label: 'Redis', u: 0.3, v: -2.2, tone: 'warn',
-        text: 'Session cache shared by the API and the chat service.' },
+    { id: 'ses', label: 'SES', layer: 'AWS', u: 4.3, v: 0.2, tone: 'warn',
+        text: 'Sends the API\u2019s OTP and notification email.' },
+    { id: 'prometheus', label: 'Prometheus', layer: 'Monitoring', u: 1.9, v: -2.7, tone: 'text-muted',
+        text: 'Scrapes metrics from the API. It does not monitor chat.' },
+    { id: 'grafana', label: 'Grafana', layer: 'Monitoring', u: 4.3, v: -2.7, tone: 'text-muted',
+        text: 'Dashboards that query Prometheus.' },
 ];
 
+const LAYERS = [
+    { label: 'Apps', u: -3, v: 4.2 },
+    { label: 'Services', u: -3.25, v: 1.6 },
+    { label: 'Data', u: -3.2, v: -4.3 },
+    { label: 'AWS', u: 4.3, v: 2 },
+    { label: 'Monitoring', u: 3.1, v: -4.3 },
+];
+
+// kind: request (solid), fallback (dashed), monitor (dotted). bend shifts the curve sideways (u, v).
 const EDGES = [
     { from: 'app', to: 'api' },
     { from: 'admin', to: 'api' },
     { from: 'app', to: 'chat' },
+    { from: 'api', to: 'postgres', bend: [1, 0] },
+    { from: 'chat', to: 'postgres', bend: [-1, 0] },
     { from: 'api', to: 'redis' },
     { from: 'chat', to: 'redis' },
-    { from: 'api', to: 'postgres', fallback: true },
-    { from: 'chat', to: 'api', fallback: true },
-    { from: 'app', to: 's3' },
+    { from: 'app', to: 's3', bend: [0, 0.4] },
+    { from: 'api', to: 'ses' },
+    { from: 'chat', to: 'api', kind: 'fallback' },
+    { from: 'prometheus', to: 'api', kind: 'monitor' },
+    { from: 'grafana', to: 'prometheus', kind: 'monitor' },
 ];
 
-const HINT = 'Select a part to trace its request paths.';
+const EDGE_STYLES = {
+    request: { color: 'accent', opacity: 0.5, radius: 0.022, pieces: 1, fill: 1, speed: 0.26, pulse: 1 },
+    fallback: { color: 'warn', opacity: 0.55, radius: 0.022, pieces: 9, fill: 0.56, speed: 0.16, pulse: 1 },
+    monitor: { color: 'text-muted', opacity: 0.35, radius: 0.018, pieces: 14, fill: 0.28, speed: 0.12, pulse: 0.55 },
+};
+
+const HINT = 'Select a part to trace its connections.';
+
+// Extent of the diagram in the units above, including shapes and pills.
+const SPAN = { left: -2.9, right: 4.3, bottom: -5.4, top: 5.2 };
 
 function ground(u, v) {
     const depth = v / Math.sin(ELEVATION);
@@ -104,6 +133,24 @@ function buildShape(id, colors, tone) {
         for (let i = 0; i < 3; i += 1) {
             solid(new CylinderGeometry(0.6, 0.6, 0.25, 32), 0, 0.2 + i * 0.31);
         }
+    } else if (id === 'ses') {
+        // Envelope: a slab with a folded flap.
+        solid(new BoxGeometry(1.15, 0.75, 0.22), 0, 0.56);
+        for (const side of [-1, 1]) {
+            const flap = solid(new BoxGeometry(0.69, 0.05, 0.03), side * 0.285, 0.72, 0.125, lit, false);
+            flap.rotation.z = side * 0.55;
+        }
+        group.rotation.y = AZIMUTH;
+    } else if (id === 'prometheus') {
+        // Torch.
+        solid(new CylinderGeometry(0.34, 0.16, 0.62, 8), 0, 0.37);
+        solid(new CylinderGeometry(0, 0.27, 0.55, 6), 0, 1);
+    } else if (id === 'grafana') {
+        // Bar chart.
+        [0.45, 0.95, 0.68].forEach((height, i) => {
+            solid(new BoxGeometry(0.28, height, 0.28), (i - 1) * 0.4, 0.06 + height / 2);
+        });
+        group.rotation.y = AZIMUTH;
     } else {
         const wall = body.clone();
         wall.side = 2;
@@ -139,11 +186,15 @@ function floorGrid(color) {
 export function mount(element, options) {
     const stage = createStage(element, { ...options, name: 'system-map' });
     const { scene, camera, colors, labels, canvas, signal, lite } = stage;
-    scene.add(floorGrid(colors.border));
+    // Wide containers get the same layout spread sideways.
+    const spread = element.clientWidth > 800 ? 1.6 : 1;
+    const grid = floorGrid(colors.border);
+    grid.scale.x = spread;
+    scene.add(grid);
 
     const nodes = new Map();
     for (const data of NODES) {
-        const position = ground(data.u, data.v);
+        const position = ground(data.u * spread, data.v);
         const group = buildShape(data.id, colors, colors[data.tone]);
         group.position.copy(position);
         group.userData.id = data.id;
@@ -153,12 +204,19 @@ export function mount(element, options) {
         button.type = 'button';
         button.dataset.node = data.id;
         button.setAttribute('aria-pressed', 'false');
-        const description = html('span', 'scene-3d__sr', data.text);
+        const description = html('span', 'scene-3d__sr', `${data.layer} layer. ${data.text}`);
         description.id = `system-map-${data.id}`;
         button.setAttribute('aria-describedby', description.id);
         labels.append(button, description);
         nodes.set(data.id, { ...data, position, group, button });
     }
+
+    const layers = LAYERS.map((data) => {
+        const label = html('span', 'scene-3d__layer', data.label);
+        label.setAttribute('aria-hidden', 'true');
+        labels.append(label);
+        return { label, position: ground(data.u * spread, data.v) };
+    });
 
     const glow = glowTexture();
     const edges = EDGES.map((data, index) => {
@@ -168,37 +226,40 @@ export function mount(element, options) {
         start.addScaledVector(direction, 0.85);
         end.addScaledVector(direction, -0.85);
         const middle = start.clone().add(end).multiplyScalar(0.5).setY(0.55);
+        if (data.bend) middle.add(ground(data.bend[0] * spread, data.bend[1]));
         const curve = new QuadraticBezierCurve3(start, middle, end);
 
-        const material = new MeshBasicMaterial({ color: data.fallback ? colors.warn : colors.accent,
-            transparent: true, opacity: 0.5 });
-        if (data.fallback) {
-            const dashes = 9;
-            for (let i = 0; i < dashes; i += 1) {
-                const piece = new QuadraticBezierCurve3(
-                    curve.getPoint(i / dashes),
-                    curve.getPoint((i + 0.28) / dashes),
-                    curve.getPoint((i + 0.56) / dashes),
-                );
-                scene.add(new Mesh(new TubeGeometry(piece, 3, 0.022, 6), material));
-            }
+        const kind = data.kind ?? 'request';
+        const style = EDGE_STYLES[kind];
+        const color = colors[style.color];
+        const material = new MeshBasicMaterial({ color, transparent: true, opacity: style.opacity });
+        if (style.pieces === 1) {
+            scene.add(new Mesh(new TubeGeometry(curve, 32, style.radius, 6), material));
         } else {
-            scene.add(new Mesh(new TubeGeometry(curve, 32, 0.022, 6), material));
+            for (let i = 0; i < style.pieces; i += 1) {
+                const piece = new QuadraticBezierCurve3(
+                    curve.getPoint(i / style.pieces),
+                    curve.getPoint((i + style.fill / 2) / style.pieces),
+                    curve.getPoint((i + style.fill) / style.pieces),
+                );
+                scene.add(new Mesh(new TubeGeometry(piece, 3, style.radius, 6), material));
+            }
         }
 
-        const count = lite || data.fallback ? 1 : 2;
+        const count = lite || kind !== 'request' ? 1 : 2;
         const pulses = Array.from({ length: count }, (_, i) => {
-            const sprite = new Sprite(new SpriteMaterial({ map: glow, color: data.fallback ? colors.warn : colors.accent,
+            const sprite = new Sprite(new SpriteMaterial({ map: glow, color,
                 transparent: true, depthWrite: false, blending: AdditiveBlending }));
             sprite.userData.offset = (i / count + index * 0.137) % 1;
             scene.add(sprite);
             return sprite;
         });
-        return { ...data, curve, material, pulses };
+        return { ...data, style, curve, material, pulses };
     });
 
     const legend = html('p', 'scene-3d__legend');
-    legend.append(html('span', 'scene-3d__key', 'Request'), html('span', 'scene-3d__key scene-3d__key--fallback', 'Fallback'));
+    legend.append(html('span', 'scene-3d__key', 'Request'), html('span', 'scene-3d__key scene-3d__key--fallback', 'Fallback'),
+        html('span', 'scene-3d__key scene-3d__key--monitor', 'Monitoring'));
     stage.header.append(legend);
     const caption = html('p', 'scene-3d__caption', HINT);
     caption.setAttribute('aria-hidden', 'true');
@@ -216,7 +277,7 @@ export function mount(element, options) {
         const linked = new Set([id]);
         for (const edge of edges) {
             const on = !id || edge.from === id || edge.to === id;
-            edge.material.opacity = !id ? 0.5 : on ? 1 : 0.1;
+            edge.material.opacity = !id ? edge.style.opacity : on ? 1 : 0.1;
             edge.pulses.forEach((pulse) => { pulse.visible = on; });
             if (id && on) linked.add(edge.from).add(edge.to);
         }
@@ -285,7 +346,7 @@ export function mount(element, options) {
         else highlight();
     }, { signal });
 
-    const center = ground(0.05, 0.5);
+    const center = ground(((SPAN.left + SPAN.right) / 2) * spread, (SPAN.bottom + SPAN.top) / 2);
     const direction = new Vector3();
     const anchor = new Vector3();
     let zoom = 1;
@@ -304,6 +365,7 @@ export function mount(element, options) {
             anchor.copy(node.position);
             stage.place(node.button, anchor, 0, zoom * 0.55 + 9);
         }
+        for (const layer of layers) stage.place(layer.label, layer.position);
     }
 
     function frame(time, delta) {
@@ -319,17 +381,18 @@ export function mount(element, options) {
         const size = Math.max(0.34, 13 / zoom);
         for (const edge of edges) {
             for (const pulse of edge.pulses) {
-                const progress = (pulse.userData.offset + time * (edge.fallback ? 0.16 : 0.26)) % 1;
+                const progress = (pulse.userData.offset + time * edge.style.speed) % 1;
                 edge.curve.getPoint(progress, pulse.position);
-                pulse.scale.setScalar(size * Math.min(1, Math.sin(progress * Math.PI) * 2.5));
+                pulse.scale.setScalar(size * edge.style.pulse * Math.min(1, Math.sin(progress * Math.PI) * 2.5));
             }
         }
         placeLabels();
     }
 
     function resize(width, height) {
-        // Pixels per world unit, leaving room for labels at the edges.
-        zoom = Math.min((width - 92) / 6.2, (height - 46) / 7.2);
+        // Pixels per world unit, leaving room for half a pill at each side.
+        zoom = Math.min((width - 96) / ((SPAN.right - SPAN.left) * spread), (height - 12) / (SPAN.top - SPAN.bottom));
+        element.classList.toggle('is-narrow', width < 320);
         camera.left = -width / zoom / 2;
         camera.right = width / zoom / 2;
         camera.top = height / zoom / 2;

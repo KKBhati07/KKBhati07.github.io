@@ -34,7 +34,7 @@ assets/resume/             Resume PDF
 
 - Dark theme with a scroll progress bar and active-section navigation
 - Project cards linking to separate case study pages, with an image lightbox
-- 3D system map and route planner scenes, with static SVG fallbacks
+- 3D MarketMate system map (home and case study) and route planner scenes, with static SVG fallbacks
 - Keyboard support, reduced-motion support, and content that stays readable without JavaScript
 
 ## Projects Overview

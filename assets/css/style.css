@@ -415,7 +415,37 @@ main:focus {
 }
 
 .scene-hero {
-    height: 520px;
+    height: 600px;
+}
+
+.scene-system {
+    height: 660px;
+    margin-top: 1.5rem;
+}
+
+.connections-title {
+    margin-top: 2rem;
+    font-size: 1.1rem;
+}
+
+.connections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1rem 2rem;
+    margin: 0.75rem 0 2rem;
+}
+
+.connections dt {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+}
+
+.connections dd {
+    margin: 0.35rem 0 0;
+    color: var(--text-muted);
 }
 
 .scene-route {
@@ -427,6 +457,19 @@ main:focus {
     overflow: hidden;
 }
 
+/* The still diagram is wider than tall, so without 3D let it set its own height. */
+html:not(.js) .scene-hero,
+html:not(.js) .scene-system {
+    height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scene-hero,
+    .scene-system {
+        height: auto;
+    }
+}
+
 .scene-caption {
     margin-top: 0.5rem;
     text-align: center;
@@ -434,24 +477,38 @@ main:focus {
     color: var(--text-muted);
 }
 
-.scene-hero.is-live + .scene-caption .scene-caption__legend {
+.scene-hero.is-live + .scene-caption .scene-caption__legend,
+.scene-system.is-live + .scene-caption--system {
     display: none;
 }
 
 .system-map-svg text {
     fill: var(--text);
-    font: 600 19px "Source Sans 3", "Segoe UI", sans-serif;
+    font: 600 21px "Source Sans 3", "Segoe UI", sans-serif;
+}
+
+.system-map-svg .map-layer {
+    fill: var(--text-muted);
+    font-size: 16px;
+    letter-spacing: 0.08em;
 }
 
 .map-edge {
+    fill: none;
     stroke: var(--accent);
     stroke-width: 2;
     opacity: 0.7;
 }
 
 .map-fallback {
-    stroke: var(--accent-2);
-    stroke-dasharray: 7 7;
+    stroke: var(--warn);
+    stroke-dasharray: 8 7;
+}
+
+.map-monitor {
+    stroke: var(--text-muted);
+    stroke-dasharray: 2 6;
+    stroke-linecap: round;
 }
 
 .map-depth {
@@ -467,7 +524,8 @@ main:focus {
 .map-app { stroke: var(--accent-2); }
 .map-svc { stroke: var(--accent); }
 .map-store { stroke: var(--warn); }
-.map-bucket { stroke: var(--text-muted); }
+.map-aws { stroke: var(--warn); }
+.map-mon { stroke: var(--text-muted); }
 
 .route-svg text {
     fill: var(--text-muted);
@@ -1436,7 +1494,7 @@ a.note-card-cta:hover {
     }
 
     .scene-hero {
-        height: 420px;
+        height: 560px;
     }
 
     .work-card {
@@ -1511,7 +1569,11 @@ a.note-card-cta:hover {
     }
 
     .scene-hero {
-        height: 320px;
+        height: 490px;
+    }
+
+    .scene-system {
+        height: 490px;
     }
 
     .scene-route {
