@@ -62,198 +62,210 @@
                     Accepting an upload and carrying the file are different jobs. On MarketMate the API
                     decides whether an upload is allowed, then the browser sends the bytes straight to S3.
                 </p>
-                <p class="note-article-meta">Engineering Note</p>
+                <p class="note-article-meta">Engineering Note · MarketMate · 4 min read</p>
             </div>
         </header>
 
-        <article class="note-article-body section-block" style="border-bottom: 0;">
+        <article class="note-article-body">
             <div class="content-wrap note-article-content">
+                <aside class="note-summary" aria-labelledby="key-points">
+                    <h2 id="key-points">Key points</h2>
+                    <ul>
+                        <li>The API authorizes the upload, names the object and records the key. The file goes from the browser straight to S3.</li>
+                        <li>Retries reuse the same signed URL, so they write the same object key. They cannot fix an expired URL.</li>
+                        <li>Only profile photos fall back to uploading through the API.</li>
+                    </ul>
+                </aside>
+
                 <h2>The problem</h2>
                 <p>
-                    Profile photos and listing images are not small JSON bodies. If SpringMate accepted the
-                    file on the API, every byte would enter the application process, sit in memory or on a
-                    temporary buffer, and leave again toward object storage. The service would pay for
-                    bandwidth and request time on work that is mostly copying.
+                    If SpringMate, MarketMate's Spring Boot API, accepted profile photos and listing images
+                    itself, every byte would pass through the application on its way to object storage. That
+                    spends bandwidth and request time on copying, and the cost grows with file size and
+                    concurrent uploads.
                 </p>
                 <p>
-                    That cost scales with file size and with how many people upload at once. The API still
-                    has to know who is uploading, what kind of object it is, and which user or listing it
-                    belongs to. It does not have to be the pipe for the file.
+                    The API still has to know who is uploading, what kind of object it is and where it
+                    belongs. It does not have to carry the file.
                 </p>
 
                 <h2>The architecture</h2>
-                <p>
-                    MarketMate uses a presigned PUT. The browser asks SpringMate for permission. SpringMate
-                    checks that the caller is authenticated, that the batch is non-empty, and that each file
-                    has a name, a content type, and a directory it understands: profile images or listing
-                    images. It then creates an object key it owns — a new id plus the original extension,
-                    under that directory — and returns a URL signed for a PUT of that key.
-                </p>
-                <p>
-                    The signature is not a general pass to the bucket. It is permission for one PUT, for a
-                    configured window. The default in this service is fifteen minutes, and the signed request
-                    includes the content type the client must send. When that window ends, the URL should be
-                    rejected. A successful signature also does not mean the object is a valid image, or that
-                    the application has recorded it yet.
-                </p>
-
-                <div class="flow-diagram" role="img" aria-label="The browser asks SpringMate for a presigned URL, uploads the file directly to S3, then SpringMate stores the object key on the user or listing.">
-                    <p class="flow-title">Direct upload, then the application records the key</p>
-                    <div class="flow-step">Browser</div>
-                    <div class="flow-arrow" aria-hidden="true">↓</div>
-                    <div class="flow-step">SpringMate checks the request and signs a PUT</div>
-                    <div class="flow-arrow" aria-hidden="true">↓</div>
-                    <div class="flow-step">Browser uploads the file to S3</div>
-                    <div class="flow-arrow" aria-hidden="true">↓</div>
-                    <div class="flow-step">SpringMate stores the object key on the profile or listing</div>
+                <div class="flow-diagram flow-diagram--row" role="img" aria-label="The browser asks for a URL, the API signs a PUT, the browser uploads to S3, then the API saves the key.">
+                    <p class="flow-title">Direct upload, then record the key</p>
+                    <div class="flow-steps">
+                        <div class="flow-step">Browser asks for a URL</div>
+                        <div class="flow-arrow" aria-hidden="true">↓</div>
+                        <div class="flow-step">API signs a PUT</div>
+                        <div class="flow-arrow" aria-hidden="true">↓</div>
+                        <div class="flow-step">Browser uploads to S3</div>
+                        <div class="flow-arrow" aria-hidden="true">↓</div>
+                        <div class="flow-step">API saves the key</div>
+                    </div>
                 </div>
-
                 <p>
-                    There is no completion callback from S3. After the PUT succeeds, the client makes a
-                    normal API call. For a profile photo that call saves the object key on the user. For a
-                    new listing it sends the keys with the listing itself, and the API accepts a listing
-                    image key only when it sits under the listings prefix. If saving those listing images
-                    fails, the service deletes the keys it had already accepted for that request.
+                    SpringMate checks that the caller is authenticated, the batch is not empty, and each file
+                    has a name, a content type and a known directory (profile or listing images). It creates
+                    the object key (a new id plus the original extension) and returns a URL signed for a PUT
+                    of that key.
                 </p>
                 <p>
-                    Replacing a profile image also deletes the previous object. The database is what says
-                    which object is current. S3 is where the bytes live.
+                    The URL permits one kind of write, a PUT of that key, for a configured window (fifteen
+                    minutes by default). The content type is part of the signature, so the browser has to
+                    send the same one. A valid signature does not mean the file is a valid image.
+                </p>
+                <p>
+                    S3 sends no completion callback. After the PUT succeeds, the client makes a normal API
+                    call:
+                </p>
+                <ul>
+                    <li>A profile photo's key is saved on the user, and the previous object is deleted.</li>
+                    <li>A new listing sends its image keys with the listing. The API accepts only keys under the listings prefix, and deletes the accepted keys if saving the images fails.</li>
+                </ul>
+                <p>
+                    The database says which object is current. S3 holds the bytes.
                 </p>
 
                 <h2>Why the file no longer goes through the API</h2>
                 <p>
                     On the common path the application server never reads the file. It authorizes the
-                    operation, names the object, and later stores that name. Bandwidth for the upload is
-                    between the browser and S3.
+                    upload, names the object and later stores that name, while the bytes travel between the
+                    browser and S3.
                 </p>
                 <p>
-                    I am not treating that as a measured speedup. The repository does not contain timings
-                    for this path. The gain is structural: request threads are no longer occupied copying
-                    image bytes, and the API process is no longer in the middle of that transfer.
+                    I have not measured this path, so I am not claiming a speedup. The gain is structural:
+                    request threads no longer copy image bytes, and the API process is out of the transfer.
                 </p>
                 <p>
-                    The backend still owns the decisions that make the object mean something. It chooses
-                    the key, limits how long the URL works, and only then attaches the key to a user or a
-                    listing. The presign request requires a content type, and the browser has to repeat that
-                    content type on the PUT, because the signature was made for it. The direct path does not
-                    apply the multipart size limit used when a file is posted to the API. A presigned URL is
-                    not a substitute for deciding what you are willing to store.
+                    The backend still owns what makes the object mean something. It chooses the key, limits
+                    how long the URL works and only then attaches the key to a user or a listing.
                 </p>
 
                 <h2>Retry, expiry, and fallback</h2>
                 <p>
-                    A failed PUT is not always a reason to give up, and it is not always a reason to send
-                    the file through the API. Those are different recoveries.
+                    A failed PUT gets up to three more attempts, with a short increasing delay and jitter.
+                    They reuse the same URL and therefore the same key. A new signature would mint a new key
+                    and could leave an orphaned object behind.
                 </p>
                 <p>
-                    The browser retries the same PUT up to three more times, with a short increasing delay
-                    and a little jitter. It reuses the URL it already has. That matters because the object
-                    key was chosen when the URL was signed. Writing that same key again replaces one object.
-                    Asking for a new signature would mint a new key and could leave the first object behind
-                    if anything had already been stored.
+                    <a href="retry-circuit-breaker-fallback.html">Retries and fallbacks solve different problems</a>.
+                    For profile photos, the fallback starts only after the retries fail:
                 </p>
-                <p>
-                    Those retries are for a transfer that might have blipped. They do not refresh an expired
-                    signature. If S3 rejects the URL because the window has passed, repeating it will keep
-                    failing. The client does not request a new presigned URL in that case.
-                </p>
-                <p>
-                    Profile images have a second path, and it runs only after those retries fail. The client
-                    asks whether the object is already in the bucket. If it is, the PUT likely succeeded and
-                    the response was lost, so the app keeps that key and saves it on the user. If it is not,
-                    the browser posts the file to the API and SpringMate uploads it. The server generates
-                    the key on that path, stores it on the profile, and the client reloads the user instead
-                    of saving the original key. If the existence check itself fails, the client still attempts
-                    that API upload rather than assuming the object is missing or present.
-                </p>
-                <p>
-                    When the file does go through the API, that server-side put is retried. If it still
-                    fails, the profile update fails. There is no second bucket.
-                </p>
-                <p>
-                    Listing publish uses the same direct PUT and the same client retries. If that fails, the
-                    form reports the error and does not create the listing. The API has a listing-image
-                    fallback, but the publish form does not call it. I do not want the note to imply that
-                    every failed upload in MarketMate falls back through the backend. Today that fallback is
-                    the profile flow.
-                </p>
-
-                <div class="comparison-grid">
-                    <div class="comparison-panel">
-                        <h3>Retry the same PUT</h3>
-                        <p>
-                            Same URL, same object key. Fits a dropped connection or a brief S3 error while
-                            the signature is still valid. Does not help once the URL has expired.
-                        </p>
-                    </div>
-                    <div class="comparison-panel">
-                        <h3>API fallback</h3>
-                        <p>
-                            Used for profile images after the direct upload has failed and the object is not
-                            already stored. The API carries the bytes. Listing publish does not take this
-                            path.
-                        </p>
+                <div class="flow-diagram" role="img" aria-label="If the profile photo PUT still fails after retries, check whether the object is already in S3. If yes, keep the key and save it. If no, send the file through the API.">
+                    <p class="flow-title">Profile photo recovery</p>
+                    <div class="flow-step">PUT fails after retries</div>
+                    <div class="flow-arrow" aria-hidden="true">↓</div>
+                    <div class="flow-step">Is the object already in S3?</div>
+                    <div class="flow-branch">
+                        <div class="flow-branch-col">
+                            <p class="flow-branch-label">Yes</p>
+                            <div class="flow-arrow" aria-hidden="true">↓</div>
+                            <div class="flow-step">Keep the key and save it</div>
+                        </div>
+                        <div class="flow-branch-col">
+                            <p class="flow-branch-label">No</p>
+                            <div class="flow-arrow" aria-hidden="true">↓</div>
+                            <div class="flow-step">Send the file through the API</div>
+                        </div>
                     </div>
                 </div>
+                <p>
+                    A "yes" usually means the PUT worked and the response was lost. If the check itself
+                    fails, the client still tries the API upload. On that path the server generates the key
+                    and saves it on the profile, and the client reloads the user.
+                </p>
+                <p>
+                    The API's own upload to S3 sits behind a circuit breaker. If that upload fails, the
+                    profile update fails too. There is no second bucket.
+                </p>
+                <div class="note-table" role="region" aria-label="Upload failures and what happens" tabindex="0">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">What failed</th>
+                                <th scope="col">What happens</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row">Dropped connection or brief S3 error</th>
+                                <td>The same URL is retried.</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Signed URL expired</th>
+                                <td>Retrying cannot help, and the client does not request a new URL.</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Profile photo still failing</th>
+                                <td>Existence check, then upload through the API.</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Listing image still failing</th>
+                                <td>The form shows an error and the listing is not created.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>
+                    Listing publish uses the same direct PUT and the same browser retries. This fallback only
+                    covers profile photos; the listing form does not use it. The API has a listing image
+                    fallback, but nothing in the publish form calls it.
+                </p>
 
                 <h2>Trade-offs</h2>
                 <div class="comparison-grid">
                     <div class="comparison-panel">
                         <h3>Upload through the API</h3>
                         <ul>
-                            <li>One request can authorize, store, and record the object</li>
+                            <li>One request can authorize, store and record the object</li>
                             <li>Size limits and failure handling sit in one place</li>
-                            <li>No expired-URL case for the client to reason about</li>
+                            <li>No expired URL to handle</li>
                         </ul>
-                        <p>
-                            The cost is that the application copies every byte, and upload traffic competes
-                            with the rest of the API.
-                        </p>
+                        <p>The cost: the application copies every byte, and uploads compete with other API traffic.</p>
                     </div>
                     <div class="comparison-panel">
                         <h3>Presigned PUT, then record the key</h3>
                         <ul>
                             <li>File bytes skip the application process</li>
-                            <li>The API still names the object and attaches it</li>
+                            <li>The API still names and attaches the object</li>
                             <li>A lost response can be told apart from a missing object, on the profile path</li>
                             <li>The same URL can be retried without creating a second key</li>
                         </ul>
-                        <p>
-                            The cost is more steps, a signature that expires, and a gap between “S3 accepted
-                            the bytes” and “the database points at them.” A listing image that never gets
-                            recorded is cleaned up when image processing fails. An object uploaded and then
-                            abandoned before that call is not automatically removed.
-                        </p>
+                        <p>The cost: more steps, an expiring signature, and a gap between S3 accepting the bytes and the database pointing at them.</p>
                     </div>
                 </div>
+                <p>Known limits of the direct path:</p>
+                <ul>
+                    <li>Abandoned uploads are not cleaned up automatically.</li>
+                    <li>An expired URL is not renewed.</li>
+                    <li>There is no server-side file size limit. The multipart limit applies only to files posted to the API.</li>
+                </ul>
                 <p>
-                    Direct upload is the better default here because images are the bulky part and the API
-                    already has a separate write for the user or the listing. It is a worse default if you
-                    need the file and the database row to succeed or fail as one action, or if you are not
-                    prepared to handle an expired URL and a half-finished upload.
+                    Direct upload is still the better default here: images are the bulky part, and the API
+                    already has a separate write for the user or listing. It is a worse fit if the file and
+                    the database row must succeed or fail together, or if you are not prepared to handle an expired URL
+                    and a half-finished upload.
+                </p>
+
+                <h2>What I took away</h2>
+                <p>
+                    The useful split was not "put files in S3." It was keeping authorization, object identity
+                    and the database record on the API while the transfer happens elsewhere. Retries belong on that transfer, against the key you already signed. Falling
+                    back through the API is a separate decision. A presigned URL
+                    does not decide what you are willing to store. That is still the backend's job.
                 </p>
 
                 <div class="note-related-project comparison-panel">
                     <h3>Related Project</h3>
                     <p>
-                        <a href="../projects/marketmate.html"><strong>MarketMate — Distributed Marketplace Platform</strong></a>
-                    </p>
-                    <p>
-                        <a href="../projects/marketmate.html">Explore the project →</a>
+                        <a href="../projects/marketmate.html"><strong>MarketMate: Distributed Marketplace Platform →</strong></a>
                     </p>
                 </div>
 
-                <h2>What I took away</h2>
-                <p>
-                    The useful split was not “put files in S3.” It was keeping authorization, object
-                    identity, and the database record on the API, and letting the file transfer happen
-                    somewhere else. Retries belong on that transfer, against the key you already signed.
-                    Falling back through the API is a different decision, and in this system it is a profile
-                    recovery path, not the behavior of every upload.
-                </p>
-
                 <footer class="note-article-footer">
-                    <a class="note-back-link" href="../index.html#engineering-notes">← Back to Engineering Notes</a>
+                    <nav class="case-next" aria-label="More notes">
+                        <a class="note-back-link" href="../index.html#engineering-notes">← All notes</a>
+                        <a class="case-next-link" href="jwt-redis-session.html"><span>Next note</span><strong>JWT + Redis Session Validation →</strong></a>
+                    </nav>
                 </footer>
             </div>
         </article>

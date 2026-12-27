@@ -249,8 +249,8 @@
                         <p class="note-category">Authentication &amp; Backend Architecture</p>
                         <h3>JWT + Redis Session Validation</h3>
                         <p>
-                            A valid JWT doesn't mean a session should still be trusted. Adding Redis-backed
-                            session validation closed that gap without giving up the speed of stateless tokens.
+                            A valid JWT doesn't mean a session should still be trusted. A Redis cache keeps that
+                            check off the database on most requests, and PostgreSQL stays the source of truth.
                         </p>
                         <p class="note-card-action">
                             <a class="note-card-cta" href="notes/jwt-redis-session.html">Read Note</a>
@@ -262,7 +262,7 @@
                         <h3>Retry vs Circuit Breaker vs Fallback</h3>
                         <p>
                             Retries, circuit breakers, and fallbacks answer different questions when a dependency
-                            starts failing — picking the wrong one can turn a blip into an outage.
+                            starts failing. Picking the wrong one can turn a blip into an outage.
                         </p>
                         <p class="note-card-action">
                             <a class="note-card-cta" href="notes/retry-circuit-breaker-fallback.html">Read Note</a>
@@ -273,8 +273,8 @@
                         <p class="note-category">AWS &amp; Backend Architecture</p>
                         <h3>S3 Presigned Uploads</h3>
                         <p>
-                            How direct-to-S3 uploads reduce backend load, with retry handling and backend
-                            fallback for failed uploads.
+                            How direct-to-S3 uploads keep image bytes off the API, with retries on the same URL
+                            and an API fallback for profile photos.
                         </p>
                         <p class="note-card-action">
                             <a class="note-card-cta" href="notes/s3-presigned-uploads.html">Read Note</a>

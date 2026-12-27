@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="How moving session validation from PostgreSQL to a Redis-backed cache reduced latency while preserving database fallback and shared validation across SpringMate and the NestJS chat service.">
+    <meta name="description" content="How a Redis session cache takes the PostgreSQL read off MarketMate's common validation path, with a database fallback on a cache miss and shared session state for the chat service.">
     <title>JWT + Redis Session Validation | Kanishk Bhati</title>
     <link rel="canonical" href="https://kkbhati07.github.io/notes/jwt-redis-session.html">
 
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="Kanishk Bhati">
     <meta property="og:title" content="JWT + Redis Session Validation">
-    <meta property="og:description" content="How moving session validation from PostgreSQL to a Redis-backed cache reduced latency while preserving a database fallback and shared validation across backend services.">
+    <meta property="og:description" content="How a Redis session cache takes the PostgreSQL read off MarketMate's common validation path, with a database fallback on a cache miss and shared session state for the chat service.">
     <meta property="og:url" content="https://kkbhati07.github.io/notes/jwt-redis-session.html">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="JWT + Redis Session Validation">
-    <meta name="twitter:description" content="How moving session validation from PostgreSQL to a Redis-backed cache reduced latency while preserving a database fallback and shared validation across backend services.">
+    <meta name="twitter:description" content="How a Redis session cache takes the PostgreSQL read off MarketMate's common validation path, with a database fallback on a cache miss and shared session state for the chat service.">
 
     <meta name="theme-color" content="#0a0f1c">
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -59,73 +59,61 @@
                 <p class="note-category">Authentication &amp; Backend Architecture</p>
                 <h1>JWT + Redis Session Validation</h1>
                 <p class="note-article-subtitle">
-                    How moving session validation from PostgreSQL to a Redis-backed cache reduced latency
-                    while preserving a database fallback and enabling shared authentication across backend
-                    services.
+                    How a Redis session cache takes the PostgreSQL read off the common validation path, keeps
+                    a database fallback on a cache miss and shares session state with a second backend
+                    service. I have no recorded timings for this change.
                 </p>
-                <p class="note-article-meta">Engineering Note</p>
+                <p class="note-article-meta">Engineering Note · MarketMate · 3 min read</p>
             </div>
         </header>
 
-        <article class="note-article-body section-block" style="border-bottom: 0;">
+        <article class="note-article-body">
             <div class="content-wrap note-article-content">
+                <aside class="note-summary" aria-labelledby="key-points">
+                    <h2 id="key-points">Key points</h2>
+                    <ul>
+                        <li>Redis caches session state, and PostgreSQL stays the source of truth.</li>
+                        <li>SpringMate and the NestJS chat service read the same <code>auth:session:&lt;sessionId&gt;</code> entry.</li>
+                        <li>The database fallback covers a cache miss, not a Redis outage.</li>
+                    </ul>
+                </aside>
+
                 <h2>The problem</h2>
                 <p>
-                    On MarketMate, authentication runs through SpringMate, a Spring Boot API. The client uses
-                    JWT-based authentication; the API verifies the token and also checks whether the
-                    server-side session for that login should still be accepted. That model was already in
-                    place and working.
+                    On MarketMate, authentication runs through SpringMate, a Spring Boot API. It verifies the
+                    JWT and also checks that the server-side session for that login is still accepted. That
+                    model was already working.
                 </p>
                 <p>
-                    Initially, sessions lived in PostgreSQL. SpringMate treated the database as the source
-                    of truth: on each request that needed session validation, the service checked session
-                    validity directly against PostgreSQL. That was functionally correct. The pain point was
-                    latency — repeatedly querying PostgreSQL on a frequently executed path added up.
+                    Sessions lived only in PostgreSQL, so each request that needed session validation read the
+                    database. That was correct, but it put a database read on a frequently executed path.
                 </p>
                 <p>
-                    The problem was not JWT itself, and it was not that PostgreSQL was wrong for storing
-                    sessions. The problem was <em>where and how</em> session validation happened on every
-                    request. JWT still answers whether the token is valid; the session layer answers whether
-                    that login should still be allowed. We needed that session check to stay correct while
-                    making the common validation path faster.
+                    The problem was not JWT, and PostgreSQL was not the wrong place to store sessions. It
+                    was <em>where and how</em> validation happened on every request. JWT answers whether the
+                    token is valid; the session layer answers whether that login should still be allowed. I
+                    needed that second check to stay correct while making the common path cheaper.
                 </p>
 
-                <h2>The original approach</h2>
-                <p>
-                    Before Redis, the conceptual path for session validation through the auth backend looked
-                    like this:
-                </p>
-
-                <div class="flow-diagram" role="img" aria-label="Original path: Client JWT to SpringMate to PostgreSQL for session validation">
+                <div class="flow-diagram flow-diagram--row" role="img" aria-label="Original path: client JWT to SpringMate to PostgreSQL to session validation">
                     <p class="flow-title">Session validation (initial)</p>
-                    <div class="flow-step">Client</div>
-                    <div class="flow-arrow" aria-hidden="true">↓</div>
-                    <div class="flow-step">JWT</div>
-                    <div class="flow-arrow" aria-hidden="true">↓</div>
-                    <div class="flow-step">SpringMate</div>
-                    <div class="flow-arrow" aria-hidden="true">↓</div>
-                    <div class="flow-step">PostgreSQL</div>
-                    <div class="flow-arrow" aria-hidden="true">↓</div>
-                    <div class="flow-step">Session validation</div>
+                    <div class="flow-steps">
+                        <div class="flow-step">Client JWT</div>
+                        <div class="flow-arrow" aria-hidden="true">↓</div>
+                        <div class="flow-step">SpringMate</div>
+                        <div class="flow-arrow" aria-hidden="true">↓</div>
+                        <div class="flow-step">PostgreSQL</div>
+                        <div class="flow-arrow" aria-hidden="true">↓</div>
+                        <div class="flow-step">Session validation</div>
+                    </div>
                 </div>
 
+                <h2>Adding Redis</h2>
                 <p>
-                    PostgreSQL remained the authority: if the session record there said the login was valid,
-                    the request could proceed. The approach was straightforward, but session validation sat on
-                    a hot path, and every check paid the cost of a database read.
-                </p>
-
-                <h2>Why Redis entered the picture</h2>
-                <p>
-                    The change was not to replace PostgreSQL or to make Redis the source of truth. Redis was
-                    introduced as a <strong>session cache</strong> — a fast layer that holds session state so
-                    the common validation path does not always hit the database.
-                </p>
-                <p>
-                    On login, SpringMate still persists the session in PostgreSQL. The session is also written
-                    to Redis so later requests can validate against the cache first. PostgreSQL stays the
-                    persistent source of truth; Redis optimizes access to session state that has already been
-                    established there.
+                    Redis was added as a <strong>session cache</strong>, not as a replacement for PostgreSQL.
+                    On login, SpringMate still persists the session in PostgreSQL and also writes it to Redis, so later requests can check the cache first. PostgreSQL stays the
+                    persistent source of truth. Redis only speeds up access to state already established
+                    there.
                 </p>
 
                 <div class="flow-diagram" role="img" aria-label="On login SpringMate writes session to PostgreSQL and Redis">
@@ -141,12 +129,9 @@
 
                 <h2>The new validation path</h2>
                 <p>
-                    When a request needs session validation, the service checks Redis first. If the session is
-                    present in Redis and valid, validation can continue without querying PostgreSQL for that
-                    step. If the session is <em>not</em> in Redis, that is a cache miss — not an automatic
-                    rejection. The flow falls back to PostgreSQL, which still decides whether the session is
-                    valid. Only an invalid or missing session according to the source of truth should result
-                    in authentication failure.
+                    The JWT subject is the session id. After the signature and expiry check, SpringMate looks
+                    that id up in Redis. The cached value holds the user's id, UUID, name, email, admin flag
+                    and authorities, so a hit needs neither a session read nor a user lookup.
                 </p>
 
                 <div class="flow-diagram" role="img" aria-label="Redis first with PostgreSQL fallback on cache miss; invalid session yields 401">
@@ -185,33 +170,33 @@
                 </div>
 
                 <p>
-                    Treating a Redis miss as “logged out” would confuse cache behavior with authority.
-                    The JWT subject is the session id. After the signature and expiry check, that id is
-                    what the server looks up. If Redis has no usable entry, SpringMate reads the session
-                    from PostgreSQL. A missing or expired session is rejected. A session that PostgreSQL
-                    still accepts is written into Redis so the next lookup can use the cache. Absence from
-                    Redis can mean eviction, expiry, or a cold cache. It does not, by itself, mean the
-                    session row is gone.
+                    A miss can mean eviction, expiry or a cold cache, so it is not treated as logged out.
+                    Treating it that way would confuse cache behavior with authority. SpringMate reads the session from PostgreSQL, rejects a missing or expired one, and writes
+                    an accepted one back to Redis.
                 </p>
 
-                <h2>Redis as a shared authentication layer</h2>
+                <h2>Logout and expiry</h2>
                 <p>
-                    MarketMate also runs a NestJS chat service that must authenticate users. SpringMate
-                    remains the authentication authority and owns the primary session model. PostgreSQL
-                    remains the persistent source of truth. Redis sits between them as a shared, fast
-                    session-validation layer that other services can read when validating a session.
+                    The key <code>auth:session:&lt;sessionId&gt;</code> gets a time to live equal to the
+                    session's remaining lifetime, so the cached entry expires with the session.
                 </p>
                 <p>
-                    Without that shared cache, validating a user in the chat service conceptually chains
-                    through the auth API and the database every time. With Redis holding session state that
-                    SpringMate already wrote, the chat service can validate against Redis on the common
-                    path instead of calling SpringMate for every authentication check.
+                    On logout, SpringMate removes the session row and, once that transaction commits, deletes
+                    the Redis key. The chat service then stops accepting the session through the cache too.
+                    That is why a still-valid JWT stops working after logout.
+                </p>
+
+                <h2>Sharing sessions with the chat service</h2>
+                <p>
+                    MarketMate also has a NestJS chat service that must authenticate users. It verifies the
+                    JWT itself and reads the same Redis key for the user's UUID, so the common path needs no
+                    call to SpringMate.
                 </p>
 
                 <div class="comparison-grid">
                     <div class="comparison-panel">
                         <h3>Without Redis (conceptual)</h3>
-                        <div class="flow-diagram">
+                        <div class="flow-diagram" role="img" aria-label="Without Redis: NestJS chat calls SpringMate, which reads PostgreSQL to validate the session">
                             <div class="flow-step">NestJS Chat</div>
                             <div class="flow-arrow" aria-hidden="true">↓</div>
                             <div class="flow-step">SpringMate</div>
@@ -223,7 +208,7 @@
                     </div>
                     <div class="comparison-panel">
                         <h3>With Redis (common path)</h3>
-                        <div class="flow-diagram">
+                        <div class="flow-diagram" role="img" aria-label="With Redis on the common path: NestJS chat reads Redis to validate the session">
                             <div class="flow-step">NestJS Chat</div>
                             <div class="flow-arrow" aria-hidden="true">↓</div>
                             <div class="flow-step">Redis</div>
@@ -234,94 +219,67 @@
                 </div>
 
                 <p>
-                    Redis does not replace SpringMate, and it does not replace PostgreSQL. On the common
-                    path, the chat service reads the same session cache. If that entry is missing or
-                    unusable, the chat service asks SpringMate to resolve the session. The chat service
-                    does not read the session table itself. SpringMate remains the service that checks the
-                    persisted session.
-                </p>
-
-                <h2>Redis isn’t just a cache</h2>
-                <p>
-                    Redis was introduced because of a latency problem on the session-validation path. Working
-                    through it changed how I thought about the service layout, not only about read speed.
-                </p>
-                <p>
-                    The same cached session state that reduced PostgreSQL lookups for SpringMate also let another 
-                    backend service validate users without routing every auth decision through
-                    the main API. I started thinking about Redis less as “something that makes reads faster”
-                    and more as a layer for state that multiple services need to access quickly — while
-                    still respecting a real source of truth elsewhere.
-                </p>
-                <p>
-                    JWT validation checks the token's signature and expiry. The application also
-                    uses server-side session validation, with Redis providing a cache for session
-                    lookups and PostgreSQL maintaining persisted session state.
+                    If the entry is missing or unusable, the chat service asks SpringMate through an internal,
+                    service-authenticated endpoint. It never reads the session table itself; SpringMate remains the authentication authority and
+                    the only service that checks the persisted session.
                 </p>
 
                 <h2>Trade-offs</h2>
                 <div class="comparison-grid">
                     <div class="comparison-panel">
-                        <h3>PostgreSQL-only session validation</h3>
+                        <h3>PostgreSQL only</h3>
                         <ul>
                             <li>Simple source of truth</li>
                             <li>No cache consistency concerns</li>
                             <li>Fewer moving parts</li>
                         </ul>
-                        <p>
-                            The cost is a database query on the validation path, higher latency for repeated
-                            checks, and more load on the primary database when every request validates there.
-                        </p>
+                        <p>The cost is a database query on every validation and more load on the primary database.</p>
                     </div>
                     <div class="comparison-panel">
                         <h3>Redis + PostgreSQL</h3>
                         <ul>
-                            <li>Fast common-path validation</li>
-                            <li>Lower pressure on PostgreSQL for session reads</li>
-                            <li>Shared session validation across services</li>
-                            <li>Source-of-truth fallback when Redis misses</li>
+                            <li>No database read on a cache hit</li>
+                            <li>Shared session state across services</li>
+                            <li>PostgreSQL fallback on a cache miss</li>
                         </ul>
-                        <p>
-                            The cost is additional infrastructure, explicit cache-miss handling, thinking about
-                            consistency between Redis and PostgreSQL, and more moving parts overall.
-                        </p>
+                        <p>The cost is more infrastructure and keeping Redis consistent with PostgreSQL.</p>
                     </div>
                 </div>
                 <p>
-                    Neither layout is universally better. The right choice depends on how often session
-                    validation runs, how many services need it, and how much complexity you are willing to
-                    carry for a faster common path.
+                    Neither layout is universally better. It depends on how often session validation runs,
+                    how many services need it and how much complexity is worth carrying for the common path.
+                </p>
+                <p>
+                    A changed role or name can stay stale in the cache until the entry expires or is removed.
+                </p>
+                <p>
+                    There is also a known limit. The fallback only covers a cache miss. The Redis read is not
+                    wrapped in error handling, so if Redis is unreachable the lookup errors instead of falling
+                    back to PostgreSQL.
+                </p>
+
+                <h2>What I took away</h2>
+                <p>
+                    Authentication is two questions: is the token valid, and should this session still be
+                    accepted? JWT answers the first. The second needed a data path that matched how often it
+                    runs, and another service would soon need the same read.
+                </p>
+                <p>
+                    I started seeing Redis as a place for state that several services need quickly, with a
+                    real source of truth elsewhere. I now design around a <em>common path</em> and a
+                    <em>fallback</em> instead of assuming every check must hit the database first. I am still
+                    learning how to balance cache behavior, authority and service boundaries.
                 </p>
 
                 <div class="note-related-project comparison-panel">
                     <h3>Related Project</h3>
                     <p>
-                        <a href="../projects/marketmate.html"><strong>MarketMate — Distributed Marketplace Platform</strong></a>
-                    </p>
-                    <p>
-                        <a href="../projects/marketmate.html">Explore the project →</a>
+                        <a href="../projects/marketmate.html"><strong>MarketMate: Distributed Marketplace Platform →</strong></a>
                     </p>
                 </div>
 
-                <h2>What I took away</h2>
-                <p>
-                    The interesting part was not simply “add Redis.” It was noticing that PostgreSQL could
-                    answer session validation correctly but was doing that job on almost every request, and
-                    that another service would soon need the same read pattern. Redis could handle the common
-                    path; PostgreSQL could stay the source of truth; the same cached session state could
-                    serve SpringMate and the NestJS chat service on the paths that mattered most.
-                </p>
-                <p>
-                    Authentication is still two questions: is the token valid, and should this session still
-                    be accepted? JWT handled verification; the session layer needed a data path that matched
-                    how often it ran. I am still learning how to balance cache behavior, authority, and
-                    service boundaries — but this project left me designing validation flows around
-                    <em>common path</em> and <em>fallback</em> instead of assuming every check must hit the
-                    database first.
-                </p>
-
                 <footer class="note-article-footer">
-                    <a class="note-back-link" href="../index.html#engineering-notes">← Back to Engineering Notes</a>
+                    <nav class="case-next" aria-label="More notes"><a class="note-back-link" href="../index.html#engineering-notes">← All notes</a><a class="case-next-link" href="retry-circuit-breaker-fallback.html"><span>Next note</span><strong>Retry vs Circuit Breaker vs Fallback →</strong></a></nav>
                 </footer>
             </div>
         </article>
