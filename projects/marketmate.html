@@ -82,50 +82,12 @@
                 <div class="content-wrap case-row">
                     <h2>Overview</h2>
                     <div class="case-content">
-<p>Classifieds platform (OLX-style) for buying and selling used goods. Built as a distributed, multi-service system with separate frontend, backend, admin, and real-time chat services, deployed across custom domains with SSL and CDN-backed frontends.</p>
+<p>MarketMate is an OLX-style classifieds platform for buying and selling used goods. I built it as a distributed, multi-service system: an Angular main app and admin panel, a Spring Boot API and a separate real-time chat service.</p>
                         <p>Running in production across four deployed services and three custom subdomains.</p>
                     </div>
                 </div>
             </section>
             <section class="case-section case-section--band">
-                <div class="content-wrap">
-                    <h2>Screens</h2>
-                    <p>Select a screenshot to open it full size.</p>
-                    <div class="project-media-grid">
-                        <figure class="frame frame-browser">
-                            <button type="button" class="project-media-item">
-                                <img src="../assets/images/marketmate/1.png" alt="MarketMate landing page hero with the tagline Sell. Chat. Close." width="1873" height="937" loading="lazy">
-                            </button>
-                        </figure>
-                        <figure class="frame frame-browser">
-                            <button type="button" class="project-media-item">
-                                <img src="../assets/images/marketmate/2.png" alt="MarketMate profile page showing the My Posts and Favorites tabs beside a user profile card" width="1880" height="933" loading="lazy">
-                            </button>
-                        </figure>
-                        <figure class="frame frame-browser">
-                            <button type="button" class="project-media-item">
-                                <img src="../assets/images/marketmate/3.png" alt="MarketMate listings feed with price range and location filters beside listing cards" width="1911" height="903" loading="lazy">
-                            </button>
-                        </figure>
-                        <figure class="frame frame-browser">
-                            <button type="button" class="project-media-item">
-                                <img src="../assets/images/marketmate/4.png" alt="MarketMate search view with the listings filter panel" width="780" height="533" loading="lazy">
-                            </button>
-                        </figure>
-                        <figure class="frame frame-browser">
-                            <button type="button" class="project-media-item">
-                                <img src="../assets/images/marketmate/5.png" alt="MarketMate listings page with the filter panel open" width="1894" height="885" loading="lazy">
-                            </button>
-                        </figure>
-                        <figure class="frame frame-browser">
-                            <button type="button" class="project-media-item">
-                                <img src="../assets/images/marketmate/6.png" alt="MarketMate sell-item form with title, description, price, category and location fields and item condition options" width="1740" height="867" loading="lazy">
-                            </button>
-                        </figure>
-                    </div>
-                </div>
-            </section>
-            <section class="case-section">
                 <div class="content-wrap case-row">
                     <h2>Why this is technically interesting</h2>
                     <div class="case-content">
@@ -150,19 +112,19 @@
                     <dl class="connections">
                         <div>
                             <dt>Apps</dt>
-                            <dd>Main app → API (REST), → Chat (WebSocket), → S3 (presigned upload).</dd>
-                            <dd>Admin panel → API (REST).</dd>
+                            <dd>The main app calls the API over REST, opens a WebSocket connection to chat, and uploads images to S3 with a presigned URL.</dd>
+                            <dd>The admin panel calls the API over REST.</dd>
                         </div>
                         <div>
                             <dt>Services</dt>
-                            <dd>API (Spring Boot) → PostgreSQL for users, listings, categories and locations. On a Redis miss it is also the source of truth for sessions.</dd>
-                            <dd>API → Redis for the session cache and the category and location caches, and → SES for OTP and notification email.</dd>
-                            <dd>Chat (NestJS) → PostgreSQL for conversations and messages, and → Redis to check sessions.</dd>
-                            <dd>Chat → API only as a fallback, when Redis has no usable session.</dd>
+                            <dd>The API, built with Spring Boot, keeps users, listings, categories and locations in PostgreSQL. When Redis has no entry for a session, PostgreSQL is the source of truth.</dd>
+                            <dd>The API caches sessions, categories and locations in Redis, and sends OTP and notification email through SES.</dd>
+                            <dd>Chat, a real-time messaging service built with NestJS, stores conversations and messages in PostgreSQL and checks sessions in Redis.</dd>
+                            <dd>Chat calls the API only as a fallback, when Redis has no usable session.</dd>
                         </div>
                         <div>
                             <dt>Data</dt>
-                            <dd>PostgreSQL holds two databases: <code>marketmate</code> for the API and <code>mm_chat</code> for chat. Redis is shared by both services.</dd>
+                            <dd>PostgreSQL holds two databases: <code>marketmate</code> for the API and <code>mm_chat</code> for chat. Both services share Redis.</dd>
                         </div>
                         <div>
                             <dt>AWS</dt>
@@ -170,53 +132,33 @@
                         </div>
                         <div>
                             <dt>Monitoring</dt>
-                            <dd>Prometheus → API (scrapes metrics). It does not monitor Chat.</dd>
-                            <dd>Grafana → Prometheus (queries).</dd>
+                            <dd>Prometheus scrapes metrics from the API. It does not monitor chat.</dd>
+                            <dd>Grafana queries Prometheus.</dd>
                         </div>
                     </dl>
-<div class="project-groups">
-                            <section class="project-group">
-                                <h3>Core application</h3>
-                                <ul>
-                                    <li><strong>api.marketmatecloud.in</strong> — Spring Boot REST API</li>
-                                    <li><strong>app.marketmatecloud.in</strong> — Angular SSR main app</li>
-                                    <li><strong>admin.marketmatecloud.in</strong> — Admin panel</li>
-                                    <li>The frontend is an Nx monorepo with the main app, the admin panel and a shared library used by both</li>
-                                    <li>The Spring Boot API lives in its own repository</li>
-                                </ul>
-                            </section>
-                            <section class="project-group">
-                                <h3>Services</h3>
-                                <ul>
-                                    <li><strong>Chat service</strong> — NestJS real-time messaging</li>
-                                </ul>
-                            </section>
-                            <section class="project-group">
-                                <h3>Delivery &amp; infrastructure</h3>
-                                <ul>
-                                    <li>Custom subdomains for api / app / admin</li>
-                                    <li>DNS and SSL configuration</li>
-                                    <li>CORS and CSP configured for production</li>
-                                    <li>CDN-backed frontend delivery</li>
-                                    <li>Backend and SSR on Render</li>
-                                </ul>
-                            </section>
-                        </div>
+                    <div class="case-deployment">
+                        <h3>Deployment and repositories</h3>
+                        <ul>
+                            <li>Three custom subdomains, with DNS and SSL configured: <strong>api.marketmatecloud.in</strong> (Spring Boot REST API), <strong>app.marketmatecloud.in</strong> (Angular SSR main app) and <strong>admin.marketmatecloud.in</strong> (admin panel).</li>
+                            <li>The backend and SSR run on Render, and frontend delivery is CDN-backed.</li>
+                            <li>The frontend is an Nx monorepo with the main app, the admin panel and a shared library used by both. The Spring Boot API lives in its own repository.</li>
+                        </ul>
+                    </div>
                 </div>
             </section>
-            <section class="case-section">
+            <section class="case-section case-section--band">
                 <div class="content-wrap case-row">
                     <h2>Engineering Highlights</h2>
                     <div class="case-content">
 <div class="engineering-highlights">
-                            <article><h3>Authentication &amp; session management</h3><p>JWT authentication via httpOnly cookies, with PostgreSQL session persistence and Redis-based session validation and caching.</p></article>
-                            <article><h3>Real-time communication</h3><p>Separate NestJS chat service for real-time messaging.</p></article>
-                            <article><h3>Resilience</h3><p>Resilience4j retry and circuit breaker patterns for backend integrations.</p></article>
-                            <article><h3>Media &amp; storage</h3><p>AWS S3 for media storage.</p></article>
-                            <article><h3>Transactional email</h3><p>AWS SES (SDK v2) for OTP, email verification, and user notifications, with domain-level DKIM setup.</p></article>
-                            <article><h3>Containerization</h3><p>Dockerized services with multi-stage builds and Docker Compose orchestration.</p></article>
-                            <article><h3>Production security &amp; delivery</h3><p>Custom domains, SSL, CORS, CSP, and CDN-backed frontend delivery.</p></article>
-                            <article><h3>Observability</h3><p>Prometheus and Grafana monitoring.</p></article>
+                            <article><h3>Authentication &amp; session management</h3><p>Email OTP login issues a JWT in an httpOnly cookie, out of reach of page scripts. Sessions are stored in PostgreSQL with Redis as a validation cache, and method-level checks separate the ADMIN and USER roles.</p></article>
+                            <article><h3>Real-time communication</h3><p>A separate NestJS service runs Socket.IO over WebSocket and authenticates the handshake from the same cookie. It checks the session in Redis, asks the API when there is no usable entry, and keeps conversations and messages in its own <code>mm_chat</code> database.</p></article>
+                            <article><h3>Resilience</h3><p>Resilience4j retry, circuit breaker and fallbacks wrap OTP email sending and S3 uploads, so a failing provider is handled deliberately instead of being called over and over. <a class="text-link" href="../notes/retry-circuit-breaker-fallback.html">Read the note on retry and circuit breakers →</a></p></article>
+                            <article><h3>Media uploads</h3><p>The browser uploads straight to S3 with a presigned URL signed by the API, keeping file bytes off the application server. If a profile image still fails after retries, it goes through the API; a failed listing upload reports an error. <a class="text-link" href="../notes/s3-presigned-uploads.html">Read the note on presigned uploads →</a></p></article>
+                            <article><h3>Caching &amp; database</h3><p>Redis also caches categories and locations to spare the database repeat reads. PostgreSQL access uses indexes, EntityGraph to avoid N+1 queries, and JDBC batching.</p></article>
+                            <article><h3>Security</h3><p>CORS and CSP are configured for production. The API also rate limits requests, sends security headers including HSTS, and assigns request IDs so a request can be traced.</p></article>
+                            <article><h3>Transactional email</h3><p>AWS SES (SDK v2) sends OTP, email verification and user notifications, with domain-level DKIM setup so the mail is signed by the domain.</p></article>
+                            <article><h3>Containers &amp; observability</h3><p>Services are Dockerized with multi-stage builds and run with Docker Compose. Prometheus scrapes the API, and a provisioned Grafana dashboard shows the metrics.</p></article>
                         </div>
                     </div>
                 </div>
@@ -227,6 +169,50 @@
                     <div class="case-content">
 <p class="outcome">Session validation used to query PostgreSQL on nearly every request. Redis now answers the common path, PostgreSQL remains the source of truth and fallback, and the API and chat service share the same session state.</p>
                         <p><a class="text-link" href="../notes/jwt-redis-session.html">Read the note on JWT + Redis session validation →</a></p>
+                    </div>
+                </div>
+            </section>
+            <section class="case-section case-section--band">
+                <div class="content-wrap">
+                    <h2>Screens</h2>
+                    <p>Select a screenshot to open it full size.</p>
+                    <div class="project-media-grid project-media-grid--captioned">
+                        <figure class="frame frame-browser">
+                            <button type="button" class="project-media-item">
+                                <img src="../assets/images/marketmate/1.png" alt="MarketMate landing page hero with the tagline Sell. Chat. Close." width="1873" height="937" loading="lazy">
+                            </button>
+                            <figcaption>Landing page hero</figcaption>
+                        </figure>
+                        <figure class="frame frame-browser">
+                            <button type="button" class="project-media-item">
+                                <img src="../assets/images/marketmate/2.png" alt="MarketMate profile page showing the My Posts and Favorites tabs beside a user profile card" width="1880" height="933" loading="lazy">
+                            </button>
+                            <figcaption>Profile page with posts and favorites</figcaption>
+                        </figure>
+                        <figure class="frame frame-browser">
+                            <button type="button" class="project-media-item">
+                                <img src="../assets/images/marketmate/3.png" alt="MarketMate listings feed with price range and location filters beside listing cards" width="1911" height="903" loading="lazy">
+                            </button>
+                            <figcaption>Listings feed with price and location filters</figcaption>
+                        </figure>
+                        <figure class="frame frame-browser">
+                            <button type="button" class="project-media-item">
+                                <img src="../assets/images/marketmate/4.png" alt="MarketMate search view with the listings filter panel" width="780" height="533" loading="lazy">
+                            </button>
+                            <figcaption>Search view with filter panel</figcaption>
+                        </figure>
+                        <figure class="frame frame-browser">
+                            <button type="button" class="project-media-item">
+                                <img src="../assets/images/marketmate/5.png" alt="MarketMate listings page with the filter panel open" width="1894" height="885" loading="lazy">
+                            </button>
+                            <figcaption>Listings page with filters open</figcaption>
+                        </figure>
+                        <figure class="frame frame-browser">
+                            <button type="button" class="project-media-item">
+                                <img src="../assets/images/marketmate/6.png" alt="MarketMate sell-item form with title, description, price, category and location fields and item condition options" width="1740" height="867" loading="lazy">
+                            </button>
+                            <figcaption>Sell-item form</figcaption>
+                        </figure>
                     </div>
                 </div>
             </section>
