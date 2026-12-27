@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A music management platform with a Node.js and Express API, MongoDB storage and an Android client.">
+    <title>Alphabet Music API | Kanishk Bhati</title>
+    <link rel="canonical" href="https://kkbhati07.github.io/projects/alphabet-music.html">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Kanishk Bhati">
+    <meta property="og:title" content="Alphabet Music API">
+    <meta property="og:description" content="A music management platform with a Node.js and Express API, MongoDB storage and an Android client.">
+    <meta property="og:url" content="https://kkbhati07.github.io/projects/alphabet-music.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Alphabet Music API">
+    <meta name="twitter:description" content="A music management platform with a Node.js and Express API, MongoDB storage and an Android client.">
+
+    <meta name="theme-color" content="#0a0f1c">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="mask-icon" href="../assets/favicon.svg" color="#0f766e">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="scroll-progress" aria-hidden="true"></div>
+
+    <header class="site-header">
+        <div class="content-wrap">
+            <nav class="site-navigation" aria-label="Primary navigation">
+                <a class="brand-mark" href="../index.html">Kanishk Bhati</a>
+                <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="primary-navigation" aria-label="Menu">
+                    <span class="nav-toggle-bar" aria-hidden="true"></span>
+                    <span class="nav-toggle-bar" aria-hidden="true"></span>
+                    <span class="nav-toggle-bar" aria-hidden="true"></span>
+                </button>
+                <ul class="navigation-list" id="primary-navigation">
+                    <li><a class="is-active" aria-current="true" href="../index.html#projects">Work</a></li>
+                    <li><a href="../index.html#experience">Experience</a></li>
+                    <li><a href="../index.html#engineering-notes">Notes</a></li>
+                    <li><a href="../index.html#about">About</a></li>
+                    <li><a href="../index.html#contact">Contact</a></li>
+                    <li class="nav-resume"><a class="button button-outline button-sm" href="../assets/resume/kanishk_bhati_resume_2026.pdf" download>Resume</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+        <header class="note-article-header case-header">
+            <div class="content-wrap">
+                <a class="note-back-link" href="../index.html#projects">← All work</a>
+                <p class="note-category">Music management platform</p>
+                <h1>Alphabet Music API</h1>
+                <p class="note-article-meta">Early project · REST API with Android client</p>
+                <div class="case-links">
+                    <span class="repo-links">
+                        <strong>GitHub:</strong>
+                        <a href="https://github.com/KKBhati07/Alphabet-Music-API" target="_blank" rel="noopener">API</a>
+                        <span class="repo-sep" aria-hidden="true">|</span>
+                        <a href="https://github.com/KKBhati07/Alphabet-Music" target="_blank" rel="noopener">Android App</a>
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <article class="case-body">
+            <section class="case-section">
+                <div class="content-wrap case-row">
+                    <h2>Overview</h2>
+                    <div class="case-content">
+<p>Music management platform consisting of a Node.js/Express API and Android client, with MongoDB used for persistent music data. The API provides authentication and backend services consumed by the mobile application.</p>
+                    </div>
+                </div>
+            </section>
+            <section class="case-section case-section--band">
+                <div class="content-wrap">
+                    <h2>Screens</h2>
+                    <p>Select a screenshot to open it full size.</p>
+                    <div class="project-media-grid project-media-grid--duo">
+                        <figure class="frame frame-browser">
+                            <button type="button" class="project-media-item">
+                                <img src="../assets/images/alphabet_music/1.png" alt="Alphabet Music web upload form with a file chooser and title, artist and album fields" width="1365" height="611" loading="lazy">
+                            </button>
+                        </figure>
+                        <figure class="frame frame-phone">
+                            <button type="button" class="project-media-item">
+                                <img src="../assets/images/alphabet_music/2.jpg" alt="Alphabet Music Android player screen with playback controls and a progress bar" width="1080" height="2340" loading="lazy">
+                            </button>
+                        </figure>
+                    </div>
+                </div>
+            </section>
+            <section class="case-section">
+                <div class="content-wrap case-row">
+                    <h2>Engineering Highlights</h2>
+                    <div class="case-content">
+<div class="engineering-highlights">
+                            <article><h3>Authentication &amp; API access</h3><p>JWT-based authentication for protected API access.</p></article>
+                            <article><h3>Music data management</h3><p>Designed API flows for uploading and managing music metadata and persisted data.</p></article>
+                            <article><h3>Mobile integration</h3><p>Connected the Android client with backend APIs and the MongoDB persistence layer.</p></article>
+                            <article><h3>File handling</h3><p>Implemented multipart file handling with Multer for music uploads.</p></article>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="case-section">
+                <div class="content-wrap case-row">
+                    <h2>Tech</h2>
+                    <div class="case-content">
+<ul class="tech-tags" aria-label="Technologies used"><li>Node.js</li><li>Express.js</li><li>MongoDB</li><li>Multer</li><li>JWT</li><li>Java</li></ul>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="case-next content-wrap" aria-label="More projects">
+                <a class="note-back-link" href="../index.html#projects">← Back to all work</a>
+                <a class="case-next-link" href="auto-planner.html"><span>Next project</span><strong>Intelligent Auto Planner →</strong></a>
+            </nav>
+        </article>
+    </main>
+
+    <footer class="site-footer">
+        <div class="content-wrap">
+            <p>
+                Built by Kanishk Bhati ·
+                <a href="https://github.com/KKBhati07/KKBhati07.github.io" target="_blank" rel="noopener">source on GitHub</a>
+            </p>
+        </div>
+    </footer>
+
+    <div id="image-lightbox" class="image-lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Expanded project image">
+        <button type="button" class="lightbox-button lightbox-close" id="lightbox-close" aria-label="Close image viewer">&times;</button>
+        <button type="button" class="lightbox-button lightbox-prev" id="lightbox-prev" aria-label="Previous image">&#10094;</button>
+        <div class="lightbox-stage">
+            <img id="lightbox-image" src="" alt="">
+            <p id="lightbox-caption" class="lightbox-caption"></p>
+        </div>
+        <button type="button" class="lightbox-button lightbox-next" id="lightbox-next" aria-label="Next image">&#10095;</button>
+    </div>
+
+    <script src="../assets/js/script.js"></script>
+</body>
+</html>

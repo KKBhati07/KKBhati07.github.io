@@ -1,0 +1,298 @@
+/* Enhancement layer for [data-scene]. Without JavaScript only the fallback shows. */
+:where(.scene) {
+    position: relative;
+    min-height: 320px;
+}
+
+.scene.is-live {
+    position: relative;
+}
+
+/* Kept for assistive technology, removed from view once the canvas has drawn. */
+.scene.is-live > .scene-fallback {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.scene-3d {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--text, #e8eef7);
+    line-height: 1.35;
+    text-align: left;
+    visibility: hidden;
+}
+
+.scene.is-live > .scene-3d {
+    visibility: visible;
+}
+
+.scene-3d p,
+.scene-3d ul {
+    margin: 0;
+    padding: 0;
+    max-width: none;
+}
+
+.scene-3d__view {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.scene-3d__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;
+}
+
+.scene-3d__labels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.scene-3d__labels > * {
+    position: absolute;
+    top: 0;
+    left: 0;
+    white-space: nowrap;
+}
+
+.scene-3d__sr {
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.scene-3d__caption {
+    color: var(--text-muted, #b3c0d4);
+    font-size: 0.8125rem;
+}
+
+/* System map */
+
+.scene-3d__legend {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    color: var(--text-muted, #b3c0d4);
+    font-size: 0.75rem;
+}
+
+.scene-3d__key::before {
+    content: "";
+    display: inline-block;
+    width: 1.25rem;
+    margin-right: 0.4rem;
+    vertical-align: middle;
+    border-top: 2px solid var(--accent, #2dd4bf);
+}
+
+.scene-3d__key--fallback::before {
+    border-top: 2px dashed var(--warn, #fbbf24);
+}
+
+.scene-3d--system-map .scene-3d__caption {
+    min-height: 2.7em;
+    text-align: center;
+}
+
+.scene-3d__node {
+    min-height: 26px;
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--border, #24324a);
+    border-radius: 999px;
+    background: var(--bg, #0a0f1c);
+    color: var(--text, #e8eef7);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    font-family: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: border-color 160ms ease-out, opacity 160ms ease-out;
+}
+
+.scene-3d__node:hover,
+.scene-3d__node.is-active {
+    border-color: var(--accent, #2dd4bf);
+}
+
+.scene-3d__node.is-dim {
+    opacity: 0.55;
+}
+
+.scene-3d__node:focus-visible,
+.scene-3d__button:focus-visible {
+    outline: 2px solid var(--accent, #2dd4bf);
+    outline-offset: 2px;
+}
+
+/* Route planner */
+
+.scene-3d--route-planner .scene-3d__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 0.75rem 0.5rem;
+}
+
+.scene-3d__toggle {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.2rem;
+    border: 1px solid var(--border, #24324a);
+    border-radius: 0.6rem;
+    background: var(--surface, #111a2b);
+}
+
+.scene-3d__button {
+    min-height: 34px;
+    padding: 0.35rem 0.9rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: var(--text-muted, #b3c0d4);
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.scene-3d__button[aria-pressed="true"] {
+    background: var(--accent, #2dd4bf);
+    color: var(--bg, #0a0f1c);
+}
+
+.scene-3d__totals {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.9rem;
+    color: var(--text-muted, #b3c0d4);
+    font-size: 0.8125rem;
+}
+
+.scene-3d__total strong {
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.scene-3d__total.is-active,
+.scene-3d__total.is-active strong {
+    color: var(--text, #e8eef7);
+}
+
+.scene-3d--route-planner .scene-3d__footer {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem 0.75rem;
+}
+
+.scene-3d__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 1rem;
+    list-style: none;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.scene-3d__stats li {
+    margin: 0;
+}
+
+.scene-3d__stats li::before {
+    content: "";
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.35rem;
+    border-radius: 2px;
+    background: var(--accent, #2dd4bf);
+}
+
+.scene-3d__stats li:nth-child(2)::before {
+    background: var(--accent-2, #60a5fa);
+}
+
+.scene-3d__stats li:nth-child(3)::before {
+    background: var(--warn, #fbbf24);
+}
+
+.scene-3d__order,
+.scene-3d__marker {
+    display: grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.scene-3d__order {
+    border: 1px solid var(--border, #24324a);
+    background: var(--bg, #0a0f1c);
+    color: var(--text, #e8eef7);
+}
+
+.scene-3d__marker {
+    border-radius: 4px;
+    background: var(--accent, #2dd4bf);
+    color: var(--bg, #0a0f1c);
+}
+
+.scene-3d__marker--1 {
+    background: var(--accent-2, #60a5fa);
+}
+
+.scene-3d__marker--2 {
+    background: var(--warn, #fbbf24);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scene-3d__node {
+        transition: none;
+    }
+}
+
+@media (max-width: 760px) {
+    /* Hidden from view only, so the full sentence is still read aloud. */
+    .scene-3d__long {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 360px) {
+    .scene-3d__order,
+    .scene-3d__marker {
+        min-width: 15px;
+        height: 15px;
+        font-size: 0.625rem;
+    }
+}

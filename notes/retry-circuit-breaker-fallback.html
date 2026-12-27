@@ -16,6 +16,7 @@
     <meta name="twitter:title" content="Retry vs Circuit Breaker vs Fallback">
     <meta name="twitter:description" content="When backend services depend on external systems, retries, circuit breakers, and fallbacks solve different problems — and using the wrong one can make a failure worse.">
 
+    <meta name="theme-color" content="#0a0f1c">
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
     <link rel="mask-icon" href="../assets/favicon.svg" color="#0f766e">
 
@@ -23,22 +24,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/style.css">
-
-    <noscript>
-        <style>
-            .reveal {
-                opacity: 1;
-                transform: none;
-            }
-
-            .nav-toggle {
-                display: none;
-            }
-        </style>
-    </noscript>
+    <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="scroll-progress" aria-hidden="true"></div>
 
     <header class="site-header">
         <div class="content-wrap">
@@ -50,12 +41,12 @@
                     <span class="nav-toggle-bar" aria-hidden="true"></span>
                 </button>
                 <ul class="navigation-list" id="primary-navigation">
+                    <li><a href="../index.html#projects">Work</a></li>
                     <li><a href="../index.html#experience">Experience</a></li>
-                    <li><a href="../index.html#projects">Projects</a></li>
-                    <li><a class="is-active" href="../index.html#engineering-notes" aria-current="true">Engineering Notes</a></li>
+                    <li><a class="is-active" aria-current="true" href="../index.html#engineering-notes">Notes</a></li>
                     <li><a href="../index.html#about">About</a></li>
-                    <li><a href="../index.html#tech-stack">Tech Stack</a></li>
                     <li><a href="../index.html#contact">Contact</a></li>
+                    <li class="nav-resume"><a class="button button-outline button-sm" href="../assets/resume/kanishk_bhati_resume_2026.pdf" download>Resume</a></li>
                 </ul>
             </nav>
         </div>
@@ -441,10 +432,10 @@
                 <div class="note-related-project comparison-panel">
                     <h3>Related Project</h3>
                     <p>
-                        <a href="../index.html#marketmate"><strong>MarketMate — Distributed Marketplace Platform</strong></a>
+                        <a href="../projects/marketmate.html"><strong>MarketMate — Distributed Marketplace Platform</strong></a>
                     </p>
                     <p>
-                        <a href="../index.html#marketmate">Explore the project →</a>
+                        <a href="../projects/marketmate.html">Explore the project →</a>
                     </p>
                 </div>
 

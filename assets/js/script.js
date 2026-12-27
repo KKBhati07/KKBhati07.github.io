@@ -1,5 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
     var header = document.querySelector(".site-header");
+    var progressBar = document.querySelector(".scroll-progress");
     var navList = document.getElementById("primary-navigation");
     var navToggle = document.getElementById("nav-toggle");
     var navLinks = document.querySelectorAll('.navigation-list a[href^="#"]');
@@ -14,7 +15,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var nextButton = document.getElementById("lightbox-next");
     var activeIndex = -1;
     var lastFocusedElement = null;
-    var sectionIds = ["intro", "experience", "projects", "engineering-notes", "about", "tech-stack", "contact"];
+    var sectionIds = ["intro", "projects", "experience", "engineering-notes", "about", "tech-stack", "contact"];
     var sections = sectionIds
         .map(function (id) {
             var element = document.getElementById(id);
@@ -140,6 +141,18 @@ document.addEventListener("DOMContentLoaded", function () {
             var isOpen = navList.classList.toggle("is-open");
             navToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
         });
+
+        document.addEventListener("click", function (event) {
+            if (!navList.contains(event.target) && !navToggle.contains(event.target)) {
+                closeNav();
+            }
+        });
+
+        navList.addEventListener("click", function (event) {
+            if (event.target.closest("a")) {
+                closeNav();
+            }
+        });
     }
 
     internalLinks.forEach(function (link) {
@@ -188,8 +201,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     document.addEventListener("keydown", function (event) {
         if (!lightbox || !lightbox.classList.contains("is-open")) {
-            if (event.key === "Escape") {
+            if (event.key === "Escape" && navList && navList.classList.contains("is-open")) {
                 closeNav();
+                navToggle.focus();
             }
             return;
         }
@@ -204,10 +218,28 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
+    var progressQueued = false;
+
+    function updateProgress() {
+        progressQueued = false;
+        var scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        var ratio = scrollable > 0 ? Math.min(1, window.scrollY / scrollable) : 0;
+        progressBar.style.transform = "scaleX(" + ratio + ")";
+    }
+
+    function queueProgress() {
+        if (progressBar && !progressQueued) {
+            progressQueued = true;
+            requestAnimationFrame(updateProgress);
+        }
+    }
+
     function onScroll() {
         if (header) {
             header.classList.toggle("is-scrolled", window.scrollY > 8);
         }
+
+        queueProgress();
 
         if (!sections.length || !navLinks.length) {
             return;
@@ -232,6 +264,11 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         }
 
+        // Skills has no nav entry of its own; it belongs to About.
+        if (currentId === "tech-stack") {
+            currentId = "about";
+        }
+
         navLinks.forEach(function (link) {
             var href = link.getAttribute("href");
             var isActive = href === "#" + currentId;
@@ -245,28 +282,28 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", queueProgress);
     onScroll();
 
-    var revealElements = document.querySelectorAll(".reveal");
-    if (revealElements.length && "IntersectionObserver" in window) {
+    // Only content still below the fold is hidden for the reveal, so nothing depends on JS to be visible.
+    if ("IntersectionObserver" in window) {
         var revealObserver = new IntersectionObserver(
             function (entries, observer) {
                 entries.forEach(function (entry) {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add("is-visible");
+                    if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
+                        entry.target.classList.remove("is-pending");
                         observer.unobserve(entry.target);
                     }
                 });
             },
-            { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+            { rootMargin: "0px 0px -8% 0px", threshold: 0 }
         );
 
-        revealElements.forEach(function (el) {
-            revealObserver.observe(el);
-        });
-    } else {
-        revealElements.forEach(function (el) {
-            el.classList.add("is-visible");
+        document.querySelectorAll(".reveal").forEach(function (el) {
+            if (el.getBoundingClientRect().top > window.innerHeight) {
+                el.classList.add("is-pending");
+                revealObserver.observe(el);
+            }
         });
     }
 });
