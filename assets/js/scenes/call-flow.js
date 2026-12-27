@@ -1,4 +1,4 @@
-// Switchboard's call flow. Lines follow the path of a forwarded call and what it leaves behind.
+// IvatiAI's call flow. Lines follow the path of a forwarded call and what it leaves behind.
 import {
     BoxGeometry, CylinderGeometry, Group, Mesh, SphereGeometry, TorusGeometry,
 } from '../../vendor/three/three.module.min.js';
