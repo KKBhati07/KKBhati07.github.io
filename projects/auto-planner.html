@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A constraint-based scheduling engine for inspector-to-booking allocation, evolved from a greedy heuristic to Timefold optimization.">
+    <title>Intelligent Auto Planner | Kanishk Bhati</title>
+    <link rel="canonical" href="https://kkbhati07.github.io/projects/auto-planner.html">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Kanishk Bhati">
+    <meta property="og:title" content="Intelligent Auto Planner">
+    <meta property="og:description" content="A constraint-based scheduling engine for inspector-to-booking allocation, evolved from a greedy heuristic to Timefold optimization.">
+    <meta property="og:url" content="https://kkbhati07.github.io/projects/auto-planner.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Intelligent Auto Planner">
+    <meta name="twitter:description" content="A constraint-based scheduling engine for inspector-to-booking allocation, evolved from a greedy heuristic to Timefold optimization.">
+
+    <meta name="theme-color" content="#0a0f1c">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="mask-icon" href="../assets/favicon.svg" color="#0f766e">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/scenes.css">
+    <script type="module" src="../assets/js/scenes/index.js"></script>
+    <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="scroll-progress" aria-hidden="true"></div>
+
+    <header class="site-header">
+        <div class="content-wrap">
+            <nav class="site-navigation" aria-label="Primary navigation">
+                <a class="brand-mark" href="../index.html">Kanishk Bhati</a>
+                <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="primary-navigation" aria-label="Menu">
+                    <span class="nav-toggle-bar" aria-hidden="true"></span>
+                    <span class="nav-toggle-bar" aria-hidden="true"></span>
+                    <span class="nav-toggle-bar" aria-hidden="true"></span>
+                </button>
+                <ul class="navigation-list" id="primary-navigation">
+                    <li><a class="is-active" aria-current="true" href="../index.html#projects">Work</a></li>
+                    <li><a href="../index.html#experience">Experience</a></li>
+                    <li><a href="../index.html#engineering-notes">Notes</a></li>
+                    <li><a href="../index.html#about">About</a></li>
+                    <li><a href="../index.html#contact">Contact</a></li>
+                    <li class="nav-resume"><a class="button button-outline button-sm" href="../assets/resume/kanishk_bhati_resume_2027.pdf" download>Resume</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+        <header class="note-article-header case-header">
+            <div class="content-wrap">
+                <a class="note-back-link" href="../index.html#projects">← All work</a>
+                <p class="note-category">Constraint-Based Scheduling Engine</p>
+                <h1>Intelligent Auto Planner</h1>
+                <p class="note-article-meta">Professional work at 28One · Aug 2024 – present · Backend engineering</p>
+            </div>
+        </header>
+
+        <article class="case-body">
+            <section class="case-section">
+                <div class="content-wrap case-row">
+                    <h2>Overview</h2>
+                    <div class="case-content">
+<p>Scheduling engine integrated into an inspection platform to automate inspector-to-booking allocation. The planner evolved from a heuristic allocation strategy into a constraint-based optimization approach using Timefold.</p>
+                    </div>
+                </div>
+            </section>
+            <section class="case-section">
+                <div class="content-wrap case-row">
+                    <h2>Why this problem is hard</h2>
+                    <div class="case-content">
+<p>Assigning inspectors to bookings is a combinatorial problem rather than a sorting problem. Each assignment changes what the remaining ones cost, because travel time between sites, inspection duration, and per-inspector schedule and capacity limits all interact. A nearest-resource rule picks a defensible inspector for each booking in isolation and still produces a poor overall plan. Approved bookings also change, so the planner has to recompute without treating existing commitments as disposable.</p>
+                    </div>
+                </div>
+            </section>
+            <section class="case-section case-section--band">
+                <div class="content-wrap">
+                    <h2>Greedy and optimized routing</h2>
+                    <p>Inspectors and bookings as points on a map: the planner decides who visits what, and in which order.</p>
+                    <div class="scene scene-route" data-scene="route-planner">
+                        <div class="scene-fallback">
+                            <svg class="route-svg" viewBox="0 0 600 440" role="img" aria-label="Illustration of three inspector routes, each starting at an inspector and visiting several bookings. Illustrative data, not production results." preserveAspectRatio="xMidYMid meet"><path class="route-grid" d="M30 20V400"/><path class="route-grid" d="M90 20V400"/><path class="route-grid" d="M150 20V400"/><path class="route-grid" d="M210 20V400"/><path class="route-grid" d="M270 20V400"/><path class="route-grid" d="M330 20V400"/><path class="route-grid" d="M390 20V400"/><path class="route-grid" d="M450 20V400"/><path class="route-grid" d="M510 20V400"/><path class="route-grid" d="M570 20V400"/><path class="route-grid" d="M20 40H580"/><path class="route-grid" d="M20 100H580"/><path class="route-grid" d="M20 160H580"/><path class="route-grid" d="M20 220H580"/><path class="route-grid" d="M20 280H580"/><path class="route-grid" d="M20 340H580"/><path class="route-grid" d="M20 400H580"/><polyline class="route-line route-a" points="70,330 105,250 62,175 120,95 215,120"/><rect class="route-start route-a" x="59" y="319" width="22" height="22" rx="4"/><circle class="route-stop route-a" cx="105" cy="250" r="8"/><circle class="route-stop route-a" cx="62" cy="175" r="8"/><circle class="route-stop route-a" cx="120" cy="95" r="8"/><circle class="route-stop route-a" cx="215" cy="120" r="8"/><polyline class="route-line route-b" points="300,370 235,300 205,215 285,190 345,265"/><rect class="route-start route-b" x="289" y="359" width="22" height="22" rx="4"/><circle class="route-stop route-b" cx="235" cy="300" r="8"/><circle class="route-stop route-b" cx="205" cy="215" r="8"/><circle class="route-stop route-b" cx="285" cy="190" r="8"/><circle class="route-stop route-b" cx="345" cy="265" r="8"/><polyline class="route-line route-c" points="535,300 500,215 540,120 450,75 380,130"/><rect class="route-start route-c" x="524" y="289" width="22" height="22" rx="4"/><circle class="route-stop route-c" cx="500" cy="215" r="8"/><circle class="route-stop route-c" cx="540" cy="120" r="8"/><circle class="route-stop route-c" cx="450" cy="75" r="8"/><circle class="route-stop route-c" cx="380" cy="130" r="8"/><text x="300" y="428" text-anchor="middle">Illustrative data, not production results.</text></svg>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="case-section">
+                <div class="content-wrap case-row">
+                    <h2>Planning flow</h2>
+                    <div class="case-content">
+<div class="flow-diagram" role="img" aria-label="Planning flow: bookings and inspectors are the input, a constraint model applies travel time, inspection duration and capacity limits, the solver scores candidate plans, allocation assigns an inspector per booking, and re-planning recomputes when bookings change">
+                            <p class="flow-title">Input → constraints → solver → allocation</p>
+                            <div class="flow-step">Bookings &amp; inspectors</div>
+                            <div class="flow-arrow" aria-hidden="true">↓</div>
+                            <div class="flow-step">Constraint model — travel time, inspection duration, schedule &amp; capacity limits</div>
+                            <div class="flow-arrow" aria-hidden="true">↓</div>
+                            <div class="flow-step">Solver — scores candidate plans, penalizes unassigned bookings</div>
+                            <div class="flow-arrow" aria-hidden="true">↓</div>
+                            <div class="flow-step">Allocation — one inspector assigned per booking</div>
+                            <div class="flow-arrow" aria-hidden="true">↓</div>
+                            <div class="flow-step">Re-planning — recompute when bookings change</div>
+                            <p class="flow-join">Re-planning feeds back into the constraint model as new input.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="case-section">
+                <div class="content-wrap case-row">
+                    <h2>Planning evolution</h2>
+                    <div class="case-content">
+<ol class="project-progression">
+                            <li>
+                                <h3>Version 1 — Heuristic / Greedy Allocation</h3>
+                                <ul>
+                                    <li>Nearest-resource assignment strategy</li>
+                                    <li>Location-based prioritization using geospatial filtering</li>
+                                    <li>Re-planning of previously approved bookings</li>
+                                </ul>
+                            </li>
+                            <li>
+                                <h3>Version 2 — Constraint-Based Optimization</h3>
+                                <ul>
+                                    <li>Integrated Timefold for vehicle-routing optimization</li>
+                                    <li>Solver-driven allocation across scheduling constraints</li>
+                                    <li>Modeled capacity limits and unassigned-booking penalties, and configured solver termination strategies (time-based and unimproved-spent limits)</li>
+                                    <li>Exposed REST endpoints for dynamic planning and re-planning</li>
+                                    <li>Improved the planning approach by modeling constraints explicitly rather than relying only on heuristic assignment</li>
+                                </ul>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+            <section class="case-section">
+                <div class="content-wrap case-row">
+                    <h2>Real-world constraints</h2>
+                    <div class="case-content">
+<ul class="tech-tags" aria-label="Real-world constraints"><li>Travel time</li><li>Inspection duration</li><li>Schedule limits</li><li>Capacity limits</li></ul>
+                    </div>
+                </div>
+            </section>
+            <section class="case-section">
+                <div class="content-wrap case-row">
+                    <h2>Outcome</h2>
+                    <div class="case-content">
+<p class="outcome">Schema and query optimization on this work reduced data-retrieval latency by 35%.</p>
+                    </div>
+                </div>
+            </section>
+            <section class="case-section">
+                <div class="content-wrap case-row">
+                    <h2>Tech</h2>
+                    <div class="case-content">
+<ul class="tech-tags" aria-label="Technologies used"><li>Spring Boot</li><li>PostgreSQL</li><li>Docker</li><li>GitHub Actions</li><li>Timefold</li></ul>
+                        <p class="project-confidential">Built at 28One. Source code and internal system details are not publicly available.</p>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="case-next content-wrap" aria-label="More projects">
+                <a class="note-back-link" href="../index.html#projects">← Back to all work</a>
+                <a class="case-next-link" href="alphabet-music.html"><span>Next project</span><strong>Alphabet Music API →</strong></a>
+            </nav>
+        </article>
+    </main>
+
+    <footer class="site-footer">
+        <div class="content-wrap">
+            <p>
+                Built by Kanishk Bhati ·
+                <a href="https://github.com/KKBhati07/KKBhati07.github.io" target="_blank" rel="noopener">source on GitHub</a>
+            </p>
+        </div>
+    </footer>
+
+    <script src="../assets/js/script.js"></script>
+</body>
+</html>

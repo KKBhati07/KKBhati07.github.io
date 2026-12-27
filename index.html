@@ -22,6 +22,7 @@
     <meta name="twitter:description" content="I build production-grade systems and web applications, with a focus on backend architecture, distributed services, reliability, and optimization.">
     <meta name="twitter:image" content="https://kkbhati07.github.io/assets/images/og/portfolio-preview.jpg">
 
+    <meta name="theme-color" content="#0a0f1c">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="mask-icon" href="assets/favicon.svg" color="#0f766e">
 
@@ -29,19 +30,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
-
-    <noscript>
-        <style>
-            .reveal {
-                opacity: 1;
-                transform: none;
-            }
-
-            .nav-toggle {
-                display: none;
-            }
-        </style>
-    </noscript>
+    <link rel="stylesheet" href="assets/css/scenes.css">
+    <script type="module" src="assets/js/scenes/index.js"></script>
+    <script>document.documentElement.classList.add("js");</script>
 
     <script type="application/ld+json">
     {
@@ -68,6 +59,8 @@
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
+    <div class="scroll-progress" aria-hidden="true"></div>
+
     <header class="site-header">
         <div class="content-wrap">
             <nav class="site-navigation" aria-label="Primary navigation">
@@ -78,61 +71,154 @@
                     <span class="nav-toggle-bar" aria-hidden="true"></span>
                 </button>
                 <ul class="navigation-list" id="primary-navigation">
+                    <li><a href="#projects">Work</a></li>
                     <li><a href="#experience">Experience</a></li>
-                    <li><a href="#projects">Projects</a></li>
-                    <li><a href="#engineering-notes">Engineering Notes</a></li>
+                    <li><a href="#engineering-notes">Notes</a></li>
                     <li><a href="#about">About</a></li>
-                    <li><a href="#tech-stack">Tech Stack</a></li>
                     <li><a href="#contact">Contact</a></li>
+                    <li class="nav-resume"><a class="button button-outline button-sm" href="assets/resume/kanishk_bhati_resume_2027.pdf" download>Resume</a></li>
                 </ul>
             </nav>
         </div>
     </header>
 
     <main id="main" tabindex="-1">
-        <!-- Intro -->
         <section id="intro" class="intro-section">
             <div class="content-wrap intro-layout">
-                <p class="intro-label hero-animate hero-animate--1">Portfolio</p>
-                <h1 class="hero-animate hero-animate--2">Kanishk Bhati</h1>
-                <p class="intro-title hero-animate hero-animate--3">Full-Stack Engineer</p>
-                <p class="intro-description hero-animate hero-animate--4">
-                    I build production-grade systems and web applications, with a focus on backend
-                    architecture, distributed services, reliability, and optimization.
-                </p>
-                <div class="intro-actions hero-animate hero-animate--5">
-                    <a class="button button-primary" href="#projects">View Projects</a>
-                    <a class="button button-secondary" href="assets/resume/kanishk_bhati_resume_2026.pdf" download>Download Resume</a>
+                <div class="intro-copy">
+                    <p class="intro-label hero-animate hero-animate--1">Full-Stack Engineer</p>
+                    <h1 class="hero-animate hero-animate--2">Kanishk Bhati</h1>
+                    <p class="intro-title hero-animate hero-animate--3">I build scheduling engines and distributed backend systems.</p>
+                    <p class="intro-description hero-animate hero-animate--4">
+                        I build production-grade systems and web applications, with a focus on backend
+                        architecture, distributed services, reliability, and optimization.
+                    </p>
+                    <p class="intro-stat hero-animate hero-animate--4">
+                        <strong>35%</strong>
+                        <span>lower data-retrieval latency from schema and query optimization on the Auto Planner at 28One.</span>
+                    </p>
+                    <div class="intro-actions hero-animate hero-animate--5">
+                        <a class="button button-primary" href="#projects">View Projects</a>
+                        <a class="button button-outline" href="assets/resume/kanishk_bhati_resume_2027.pdf" download>Download Resume</a>
+                    </div>
+                    <p class="intro-secondary-link hero-animate hero-animate--5">
+                        Or read my <a href="#engineering-notes">engineering notes</a> on session validation, retries, and S3 uploads.
+                    </p>
+                    <ul class="hero-chips hero-animate hero-animate--6" aria-label="Focus areas">
+                        <li>Spring Boot</li><li>PostgreSQL</li><li>Redis</li><li>Distributed Services</li><li>Timefold</li>
+                    </ul>
                 </div>
-                <p class="intro-secondary-link hero-animate hero-animate--5">
-                    Or read my <a href="#engineering-notes">engineering notes</a> on session validation, retries, and scheduling.
-                </p>
-                <ul class="hero-chips hero-animate hero-animate--6" aria-label="Focus areas">
-                    <li>Spring Boot</li>
-                    <li>PostgreSQL</li>
-                    <li>Redis</li>
-                    <li>Distributed Services</li>
-                    <li>Timefold</li>
-                </ul>
+                <div class="intro-visual hero-animate hero-animate--3">
+                    <div class="scene scene-hero" data-scene="system-map">
+                        <div class="scene-fallback">
+                        <svg class="system-map-svg" viewBox="0 0 676 590" role="img" aria-label="MarketMate system map in five layers. Apps: the main app and admin panel call the API over REST; the main app also connects to chat over WebSocket and uploads images to S3 with a presigned URL. Services: the API and chat use PostgreSQL and Redis; the API sends email through SES. Chat falls back to the API only when Redis has no usable session. If a profile image upload from the browser fails, the API uploads it to S3. Monitoring: Prometheus scrapes the API, and Grafana queries Prometheus." preserveAspectRatio="xMidYMid meet">
+                            <path class="map-edge" d="M183 50L334 296"/><path class="map-edge" d="M442 128L334 296"/><path class="map-edge" d="M183 50L75 296"/><path class="map-edge" d="M334 296Q320 440 205 548"/><path class="map-edge" d="M75 296Q60 450 205 548"/><path class="map-edge" d="M334 296L205 410"/><path class="map-edge" d="M75 296L205 410"/><path class="map-edge" d="M183 50L593 50"/><path class="map-edge" d="M334 296L593 272"/><path class="map-edge map-fallback" d="M75 296L334 296"/><path class="map-edge map-fallback" d="M334 296Q550 240 593 50"/><path class="map-edge map-monitor" d="M421 452L334 296"/><path class="map-edge map-monitor" d="M593 452L421 452"/>
+                            <rect class="map-depth" x="124" y="37" width="132" height="44" rx="10"/><rect class="map-node map-app" x="117" y="28" width="132" height="44" rx="10"/><text x="183" y="57" text-anchor="middle">Main app</text><rect class="map-depth" x="374" y="115" width="150" height="44" rx="10"/><rect class="map-node map-app" x="367" y="106" width="150" height="44" rx="10"/><text x="442" y="135" text-anchor="middle">Admin panel</text><rect class="map-depth" x="28" y="283" width="108" height="44" rx="4"/><rect class="map-node map-svc" x="21" y="274" width="108" height="44" rx="4"/><text x="75" y="303" text-anchor="middle">Chat</text><rect class="map-depth" x="287" y="283" width="108" height="44" rx="4"/><rect class="map-node map-svc" x="280" y="274" width="108" height="44" rx="4"/><text x="334" y="303" text-anchor="middle">API</text><rect class="map-depth" x="146" y="397" width="132" height="44" rx="22"/><rect class="map-node map-store" x="139" y="388" width="132" height="44" rx="22"/><text x="205" y="417" text-anchor="middle">Redis</text><rect class="map-depth" x="144" y="535" width="136" height="44" rx="22"/><rect class="map-node map-store" x="137" y="526" width="136" height="44" rx="22"/><text x="205" y="555" text-anchor="middle">PostgreSQL</text><rect class="map-depth" x="546" y="37" width="108" height="44" rx="12"/><rect class="map-node map-aws" x="539" y="28" width="108" height="44" rx="12"/><text x="593" y="57" text-anchor="middle">S3</text><rect class="map-depth" x="546" y="259" width="108" height="44" rx="12"/><rect class="map-node map-aws" x="539" y="250" width="108" height="44" rx="12"/><text x="593" y="279" text-anchor="middle">SES</text><rect class="map-depth" x="358" y="439" width="140" height="44" rx="8"/><rect class="map-node map-mon" x="351" y="430" width="140" height="44" rx="8"/><text x="421" y="459" text-anchor="middle">Prometheus</text><rect class="map-depth" x="538" y="439" width="124" height="44" rx="8"/><rect class="map-node map-mon" x="531" y="430" width="124" height="44" rx="8"/><text x="593" y="459" text-anchor="middle">Grafana</text>
+                            <text class="map-layer" x="75" y="55" text-anchor="middle">APPS</text><text class="map-layer" x="52" y="240" text-anchor="middle">SERVICES</text><text class="map-layer" x="70" y="553" text-anchor="middle">DATA</text><text class="map-layer" x="593" y="165" text-anchor="middle">AWS</text><text class="map-layer" x="507" y="515" text-anchor="middle">MONITORING</text>
+                        </svg>
+                        </div>
+                    </div>
+                    <p class="scene-caption">The system behind <a href="projects/marketmate.html">MarketMate</a>.<span class="scene-caption__legend"> Solid lines are requests, dashed is a fallback, dotted is monitoring.</span></p>
+                </div>
             </div>
         </section>
 
-        <!-- Experience -->
-        <section id="experience" class="section-block">
-            <div class="content-wrap reveal">
-                <span class="section-eyebrow">Career</span>
-                <h2>Experience</h2>
-                <ol class="experience-list">
+        <section id="projects" class="section-block section-work">
+            <div class="content-wrap">
+                <div class="section-head reveal">
+                    <span class="section-eyebrow">Work</span>
+                    <h2>Projects</h2>
+                    <p class="section-lead">Four projects, each with a case study covering the problem, the design and the stack.</p>
+                </div>
+
+                <div class="work-grid">
+                <article id="marketmate" class="work-card work-card--featured reveal">
+                    <a class="work-media frame frame-browser" href="projects/marketmate.html" tabindex="-1" aria-hidden="true">
+                        <img src="assets/images/marketmate/3.png" alt="" width="1911" height="903" loading="lazy">
+                    </a>
+                    <div class="work-body">
+                        <p class="project-kicker">Distributed Marketplace Platform</p>
+                        <h3>MarketMate</h3>
+                        <p>A classifieds platform (OLX-style) for buying and selling used goods, live in production.</p>
+                        <p class="work-point">The Spring Boot API and NestJS chat service share one session state: Redis answers the common path, PostgreSQL stays the source of truth.</p>
+                        <ul class="tech-tags" aria-label="Technologies used"><li>Angular</li><li>Spring Boot</li><li>NestJS</li><li>PostgreSQL</li><li>Redis</li></ul>
+                        <div class="work-actions">
+                            <a class="button button-primary button-sm" href="projects/marketmate.html">Read case study<span class="visually-hidden">: MarketMate</span></a>
+                            <a class="button button-outline button-sm" href="https://app.marketmatecloud.in" target="_blank" rel="noopener">Live App<span class="visually-hidden">: MarketMate</span></a>
+                        </div>
+                    </div>
+                </article>
+
+                <article id="switchboard" class="work-card work-card--featured work-card--flip reveal">
+                    <div class="work-media work-route">
+                        <svg class="system-map-svg" viewBox="0 0 600 370" role="img" aria-label="Call flow: a caller rings your phone, the call is forwarded to a LiveKit room after the API screens it, a voice agent talks to the caller, and the live transcript appears in the web and mobile apps." preserveAspectRatio="xMidYMid meet"><path class="map-edge" d="M90 60L300 60"/><path class="map-edge" d="M300 60L300 190"/><path class="map-edge" d="M300 190L90 190"/><path class="map-edge map-fallback" d="M300 190L300 330"/><path class="map-edge map-monitor" d="M510 60L300 190"/><rect class="map-depth" x="32" y="47" width="130" height="44" rx="10"/><rect class="map-node map-app" x="25" y="38" width="130" height="44" rx="10"/><text x="90" y="67" text-anchor="middle">Caller</text><rect class="map-depth" x="232" y="47" width="150" height="44" rx="10"/><rect class="map-node map-app" x="225" y="38" width="150" height="44" rx="10"/><text x="300" y="67" text-anchor="middle">Your phone</text><rect class="map-depth" x="242" y="177" width="130" height="44" rx="4"/><rect class="map-node map-svc" x="235" y="168" width="130" height="44" rx="4"/><text x="300" y="197" text-anchor="middle">LiveKit</text><rect class="map-depth" x="22" y="177" width="150" height="44" rx="4"/><rect class="map-node map-svc" x="15" y="168" width="150" height="44" rx="4"/><text x="90" y="197" text-anchor="middle">Voice agent</text><rect class="map-depth" x="463" y="47" width="108" height="44" rx="4"/><rect class="map-node map-svc" x="456" y="38" width="108" height="44" rx="4"/><text x="510" y="67" text-anchor="middle">API</text><rect class="map-depth" x="202" y="317" width="210" height="44" rx="10"/><rect class="map-node map-app" x="195" y="308" width="210" height="44" rx="10"/><text x="300" y="337" text-anchor="middle">Web and mobile</text></svg>
+                    </div>
+                    <div class="work-body">
+                        <p class="project-kicker">AI Voice Call Screening</p>
+                        <h3>Switchboard</h3>
+                        <p>An AI assistant that answers and screens forwarded calls, and shows you a live transcript.</p>
+                        <p class="work-point">One shared number serves many accounts: each call is matched to its owner by the phone that forwarded it, not by the caller.</p>
+                        <ul class="tech-tags" aria-label="Technologies used"><li>Python</li><li>LiveKit</li><li>Django</li><li>PostgreSQL</li><li>React</li><li>React Native</li></ul>
+                        <div class="work-actions">
+                            <a class="button button-primary button-sm" href="projects/switchboard.html">Read case study<span class="visually-hidden">: Switchboard</span></a>
+                            <a class="button button-outline button-sm" href="https://app.ivatiai.live/" target="_blank" rel="noopener">Live App<span class="visually-hidden">: Switchboard</span></a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="work-card work-card--featured reveal">
+                    <div class="work-media work-route">
+                        <svg class="route-svg" viewBox="0 0 600 410" role="img" aria-label="Illustration of three inspector routes, each visiting several bookings" preserveAspectRatio="xMidYMid meet"><path class="route-grid" d="M30 20V400"/><path class="route-grid" d="M90 20V400"/><path class="route-grid" d="M150 20V400"/><path class="route-grid" d="M210 20V400"/><path class="route-grid" d="M270 20V400"/><path class="route-grid" d="M330 20V400"/><path class="route-grid" d="M390 20V400"/><path class="route-grid" d="M450 20V400"/><path class="route-grid" d="M510 20V400"/><path class="route-grid" d="M570 20V400"/><path class="route-grid" d="M20 40H580"/><path class="route-grid" d="M20 100H580"/><path class="route-grid" d="M20 160H580"/><path class="route-grid" d="M20 220H580"/><path class="route-grid" d="M20 280H580"/><path class="route-grid" d="M20 340H580"/><path class="route-grid" d="M20 400H580"/><polyline class="route-line route-a" points="70,330 105,250 62,175 120,95 215,120"/><rect class="route-start route-a" x="59" y="319" width="22" height="22" rx="4"/><circle class="route-stop route-a" cx="105" cy="250" r="8"/><circle class="route-stop route-a" cx="62" cy="175" r="8"/><circle class="route-stop route-a" cx="120" cy="95" r="8"/><circle class="route-stop route-a" cx="215" cy="120" r="8"/><polyline class="route-line route-b" points="300,370 235,300 205,215 285,190 345,265"/><rect class="route-start route-b" x="289" y="359" width="22" height="22" rx="4"/><circle class="route-stop route-b" cx="235" cy="300" r="8"/><circle class="route-stop route-b" cx="205" cy="215" r="8"/><circle class="route-stop route-b" cx="285" cy="190" r="8"/><circle class="route-stop route-b" cx="345" cy="265" r="8"/><polyline class="route-line route-c" points="535,300 500,215 540,120 450,75 380,130"/><rect class="route-start route-c" x="524" y="289" width="22" height="22" rx="4"/><circle class="route-stop route-c" cx="500" cy="215" r="8"/><circle class="route-stop route-c" cx="540" cy="120" r="8"/><circle class="route-stop route-c" cx="450" cy="75" r="8"/><circle class="route-stop route-c" cx="380" cy="130" r="8"/></svg>
+                    </div>
+                    <div class="work-body">
+                        <p class="project-kicker">Constraint-Based Scheduling Engine</p>
+                        <h3>Intelligent Auto Planner</h3>
+                        <p>Professional work at 28One: automates inspector-to-booking allocation inside an inspection platform.</p>
+                        <p class="work-point">Evolved from greedy nearest-resource allocation to constraint-based optimization with Timefold.</p>
+                        <ul class="tech-tags" aria-label="Technologies used"><li>Spring Boot</li><li>Timefold</li><li>PostgreSQL</li><li>Docker</li><li>GitHub Actions</li></ul>
+                        <div class="work-actions">
+                            <a class="button button-primary button-sm" href="projects/auto-planner.html">Read case study<span class="visually-hidden">: Intelligent Auto Planner</span></a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="work-card work-card--compact reveal">
+                    <a class="work-media frame frame-browser" href="projects/alphabet-music.html" tabindex="-1" aria-hidden="true">
+                        <img src="assets/images/alphabet_music/1.png" alt="" width="1365" height="611" loading="lazy">
+                    </a>
+                    <div class="work-body">
+                        <p class="project-kicker">Early project</p>
+                        <h3>Alphabet Music API</h3>
+                        <p>A music management platform: a Node.js/Express API with an Android client.</p>
+                        <p class="work-point">JWT-protected API access and multipart music uploads handled with Multer.</p>
+                        <ul class="tech-tags" aria-label="Technologies used"><li>Node.js</li><li>Express.js</li><li>MongoDB</li><li>JWT</li></ul>
+                        <div class="work-actions">
+                            <a class="button button-outline button-sm" href="projects/alphabet-music.html">Read case study<span class="visually-hidden">: Alphabet Music API</span></a>
+                        </div>
+                    </div>
+                </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="experience" class="section-block section-band">
+            <div class="content-wrap split-layout">
+                <div class="section-head reveal">
+                    <span class="section-eyebrow">Career</span>
+                    <h2>Experience</h2>
+                </div>
+                <ol class="experience-list reveal">
                     <li class="experience-item">
                         <div class="experience-heading">
                             <h3>Software Development Engineer (Full Stack)</h3>
                             <p class="experience-period">Aug 2024 – Present</p>
                         </div>
                         <p class="experience-company">28One · Gurugram, Haryana</p>
-                        <p>
-                            Backend and full-stack work on scheduling and optimization services, REST API design,
-                            containerized deployments, and database query performance.
-                        </p>
+                        <ul>
+                            <li>Designed and built an Auto-Planner service for vehicle routing and inspection scheduling in Spring Boot, moving allocation from a greedy nearest-resource heuristic to constraint-based optimization with Timefold.</li>
+                            <li>Cut data-retrieval latency by 35% through schema and query optimization.</li>
+                            <li>Built REST endpoints for planning and re-planning, and multi-stage Docker builds.</li>
+                        </ul>
                     </li>
                     <li class="experience-item">
                         <div class="experience-heading">
@@ -140,329 +226,22 @@
                             <p class="experience-period">Feb 2024 – Jul 2024</p>
                         </div>
                         <p class="experience-company">Coding Ninjas · Gurugram, Haryana</p>
-                        <p>
-                            Full-stack feature work, front-end performance improvements, and automation of
-                            leaderboard updates using cron jobs and event-driven triggers.
-                        </p>
+                        <ul>
+                            <li>Reduced load time by 30% with caching and lazy loading.</li>
+                            <li>Automated leaderboard updates with cron jobs and event-driven triggers, increasing leaderboard engagement by 60%.</li>
+                            <li>Revamped the course navigation flow, contributing to a 15% increase in user retention.</li>
+                        </ul>
                     </li>
                 </ol>
             </div>
         </section>
 
-        <!-- Projects -->
-        <section id="projects" class="section-block">
-            <div class="content-wrap">
-                <div class="reveal">
-                    <span class="section-eyebrow">Work</span>
-                    <h2>Projects</h2>
-                </div>
-
-                <!-- Auto Planner -->
-                <article class="project-card reveal">
-                    <h3>Intelligent Auto Planner</h3>
-                    <p class="project-kicker">Constraint-Based Scheduling Engine</p>
-                    <p class="project-meta">Professional work at 28One · Aug 2024 – present · Backend engineering</p>
-
-                    <p>
-                        Scheduling engine integrated into an inspection platform to automate
-                        inspector-to-booking allocation. The planner evolved from a heuristic allocation
-                        strategy into a constraint-based optimization approach using Timefold.
-                    </p>
-
-                    <h4 class="project-subheading">Why this problem is hard</h4>
-                    <p>
-                        Assigning inspectors to bookings is a combinatorial problem rather than a sorting problem.
-                        Each assignment changes what the remaining ones cost, because travel time between sites,
-                        inspection duration, and per-inspector schedule and capacity limits all interact. A
-                        nearest-resource rule picks a defensible inspector for each booking in isolation and still
-                        produces a poor overall plan. Approved bookings also change, so the planner has to
-                        recompute without treating existing commitments as disposable.
-                    </p>
-
-                    <h4 class="project-subheading">Planning flow</h4>
-                    <div class="flow-diagram" role="img" aria-label="Planning flow: bookings and inspectors are the input, a constraint model applies travel time, inspection duration and capacity limits, the solver scores candidate plans, allocation assigns an inspector per booking, and re-planning recomputes when bookings change">
-                        <p class="flow-title">Input → constraints → solver → allocation</p>
-                        <div class="flow-step">Bookings &amp; inspectors</div>
-                        <div class="flow-arrow" aria-hidden="true">↓</div>
-                        <div class="flow-step">Constraint model — travel time, inspection duration, schedule &amp; capacity limits</div>
-                        <div class="flow-arrow" aria-hidden="true">↓</div>
-                        <div class="flow-step">Solver — scores candidate plans, penalizes unassigned bookings</div>
-                        <div class="flow-arrow" aria-hidden="true">↓</div>
-                        <div class="flow-step">Allocation — one inspector assigned per booking</div>
-                        <div class="flow-arrow" aria-hidden="true">↓</div>
-                        <div class="flow-step">Re-planning — recompute when bookings change</div>
-                        <p class="flow-join">Re-planning feeds back into the constraint model as new input.</p>
-                    </div>
-
-                    <h4 class="project-subheading">Planning evolution</h4>
-                    <ol class="project-progression">
-                        <li>
-                            <h4>Version 1 — Heuristic / Greedy Allocation</h4>
-                            <ul class="project-highlights">
-                                <li>Nearest-resource assignment strategy</li>
-                                <li>Location-based prioritization using geospatial filtering</li>
-                                <li>Re-planning of previously approved bookings</li>
-                            </ul>
-                        </li>
-                        <li>
-                            <h4>Version 2 — Constraint-Based Optimization</h4>
-                            <ul class="project-highlights">
-                                <li>Integrated Timefold for vehicle-routing optimization</li>
-                                <li>Solver-driven allocation across scheduling constraints</li>
-                                <li>Modeled capacity limits and unassigned-booking penalties, and configured solver termination strategies (time-based and unimproved-spent limits)</li>
-                                <li>Exposed REST endpoints for dynamic planning and re-planning</li>
-                                <li>Improved the planning approach by modeling constraints explicitly rather than relying only on heuristic assignment</li>
-                            </ul>
-                        </li>
-                    </ol>
-
-                    <h4 class="project-subheading">Real-world constraints</h4>
-                    <ul class="project-highlights project-highlights-inline">
-                        <li>Travel time</li>
-                        <li>Inspection duration</li>
-                        <li>Schedule limits</li>
-                        <li>Capacity limits</li>
-                    </ul>
-
-                    <h4 class="project-subheading">Outcome</h4>
-                    <p>
-                        Schema and query optimization on this work reduced data-retrieval latency by 35%.
-                    </p>
-
-                    <p class="project-tech"><strong>Tech</strong></p>
-                    <ul class="tech-tags" aria-label="Technologies used">
-                        <li>Spring Boot</li>
-                        <li>PostgreSQL</li>
-                        <li>Docker</li>
-                        <li>GitHub Actions</li>
-                        <li>Timefold</li>
-                    </ul>
-
-                    <p class="project-confidential">
-                        Built at 28One. Source code and internal system details are not publicly available.
-                    </p>
-                </article>
-
-                <!-- MarketMate -->
-                <article id="marketmate" class="project-card reveal">
-                    <h3>MarketMate</h3>
-                    <p class="project-kicker">Distributed Marketplace Platform</p>
-                    <p class="project-meta">Personal project · Full-stack · Live in production</p>
-                    <div class="project-media-grid">
-                        <button type="button" class="project-media-item">
-                            <img src="assets/images/marketmate/1.png" alt="MarketMate landing page hero with the tagline Sell. Chat. Close." loading="lazy">
-                        </button>
-                        <button type="button" class="project-media-item">
-                            <img src="assets/images/marketmate/2.png" alt="MarketMate profile page showing the My Posts and Favorites tabs beside a user profile card" loading="lazy">
-                        </button>
-                        <button type="button" class="project-media-item">
-                            <img src="assets/images/marketmate/3.png" alt="MarketMate listings feed with price range and location filters beside listing cards" loading="lazy">
-                        </button>
-                        <button type="button" class="project-media-item">
-                            <img src="assets/images/marketmate/4.png" alt="MarketMate search view with the listings filter panel" loading="lazy">
-                        </button>
-                        <button type="button" class="project-media-item">
-                            <img src="assets/images/marketmate/5.png" alt="MarketMate listings page with the filter panel open" loading="lazy">
-                        </button>
-                        <button type="button" class="project-media-item">
-                            <img src="assets/images/marketmate/6.png" alt="MarketMate sell-item form with title, description, price, category and location fields and item condition options" loading="lazy">
-                        </button>
-                    </div>
-                    <p>
-                        Classifieds platform (OLX-style) for buying and selling used goods.
-                        Built as a distributed, multi-service system with separate frontend, backend, admin,
-                        and real-time chat services, deployed across custom domains with SSL and CDN-backed
-                        frontends.
-                    </p>
-
-                    <h4 class="project-subheading">Why this is technically interesting</h4>
-                    <p>
-                        The marketplace features were not the hard part. Two independently deployed services — the
-                        Spring Boot API and the NestJS chat service — both have to trust the same user session. That
-                        meant validating session state fast enough for a frequently executed path, without routing
-                        every authentication decision in the chat service through the main API, and without treating
-                        a cache miss as proof that someone is logged out.
-                    </p>
-
-                    <h4 class="project-subheading">Architecture</h4>
-                    <div class="project-groups">
-                        <section class="project-group">
-                            <h5>Core application</h5>
-                            <ul>
-                                <li><strong>api.marketmatecloud.in</strong> — Spring Boot REST API</li>
-                                <li><strong>app.marketmatecloud.in</strong> — Angular SSR frontend</li>
-                                <li><strong>admin.marketmatecloud.in</strong> — Nx-based admin</li>
-                                <li>Spring Boot API and Angular SSR frontend share an Nx monorepo</li>
-                            </ul>
-                        </section>
-                        <section class="project-group">
-                            <h5>Services</h5>
-                            <ul>
-                                <li><strong>Chat service</strong> — NestJS real-time messaging</li>
-                            </ul>
-                        </section>
-                        <section class="project-group">
-                            <h5>Delivery &amp; infrastructure</h5>
-                            <ul>
-                                <li>Custom subdomains for api / app / admin</li>
-                                <li>DNS and SSL configuration</li>
-                                <li>CORS and CSP configured for production</li>
-                                <li>CDN-backed frontend delivery</li>
-                                <li>Backend and SSR on Render</li>
-                            </ul>
-                        </section>
-                    </div>
-
-                    <h4 class="project-subheading">Engineering Highlights</h4>
-                    <div class="engineering-highlights">
-                        <article>
-                            <h5>Authentication &amp; session management</h5>
-                            <p>JWT authentication via httpOnly cookies, with PostgreSQL session persistence and Redis-based session validation and caching.</p>
-                        </article>
-                        <article>
-                            <h5>Real-time communication</h5>
-                            <p>Separate NestJS chat service for real-time messaging.</p>
-                        </article>
-                        <article>
-                            <h5>Resilience</h5>
-                            <p>Resilience4j retry and circuit breaker patterns for backend integrations.</p>
-                        </article>
-                        <article>
-                            <h5>Media &amp; storage</h5>
-                            <p>AWS S3 for media storage.</p>
-                        </article>
-                        <article>
-                            <h5>Transactional email</h5>
-                            <p>AWS SES (SDK v2) for OTP, email verification, and user notifications, with domain-level DKIM setup.</p>
-                        </article>
-                        <article>
-                            <h5>Containerization</h5>
-                            <p>Dockerized services with multi-stage builds and Docker Compose orchestration.</p>
-                        </article>
-                        <article>
-                            <h5>Production security &amp; delivery</h5>
-                            <p>Custom domains, SSL, CORS, CSP, and CDN-backed frontend delivery.</p>
-                        </article>
-                        <article>
-                            <h5>Observability</h5>
-                            <p>Prometheus and Grafana monitoring.</p>
-                        </article>
-                    </div>
-
-                    <h4 class="project-subheading">Outcome</h4>
-                    <p>
-                        Running in production across four deployed services and three custom subdomains, with
-                        Prometheus and Grafana dashboards and Resilience4j retry and circuit breaker policies on
-                        backend integrations.
-                    </p>
-
-                    <p class="project-tech"><strong>Tech</strong></p>
-                    <ul class="tech-tags" aria-label="Technologies used">
-                        <li>Angular</li>
-                        <li>Spring Boot</li>
-                        <li>NestJS</li>
-                        <li>Nx</li>
-                        <li>PostgreSQL</li>
-                        <li>Redis</li>
-                        <li>AWS S3</li>
-                        <li>AWS SES</li>
-                        <li>Docker</li>
-                        <li>Docker Compose</li>
-                        <li>JWT</li>
-                        <li>Render</li>
-                        <li>Netlify</li>
-                        <li>Prometheus</li>
-                        <li>Grafana</li>
-                    </ul>
-                    <div class="project-links">
-                        <a class="button button-primary button-sm" href="https://app.marketmatecloud.in" target="_blank" rel="noopener">Live Demo</a>
-                        <span class="repo-links">
-                            <strong>Repos:</strong>
-                            <a href="https://github.com/KKBhati07/TheMarketMate" target="_blank" rel="noopener">Frontend</a>
-                            <span class="repo-sep" aria-hidden="true">|</span>
-                            <a href="https://github.com/KKBhati07/SpringMate" target="_blank" rel="noopener">Backend</a>
-                            <span class="repo-sep" aria-hidden="true">|</span>
-                            <a href="https://github.com/KKBhati07/mm-infra" target="_blank" rel="noopener">Infra</a>
-                            <span class="repo-sep" aria-hidden="true">|</span>
-                            <a href="https://github.com/KKBhati07/mm-chat-service" target="_blank" rel="noopener">Chat</a>
-                        </span>
-                    </div>
-                </article>
-
-                <!-- Alphabet Music API -->
-                <article class="project-card reveal">
-                    <h3>Alphabet Music API</h3>
-                    <p class="project-meta">Early project · REST API with Android client</p>
-                    <div class="project-media-grid">
-                        <button type="button" class="project-media-item">
-                            <img src="assets/images/alphabet_music/1.png" alt="Alphabet Music web upload form with a file chooser and title, artist and album fields" loading="lazy">
-                        </button>
-                        <button type="button" class="project-media-item">
-                            <img src="assets/images/alphabet_music/2.jpg" alt="Alphabet Music Android player screen with playback controls and a progress bar" loading="lazy">
-                        </button>
-                    </div>
-                    <p>
-                        Music management platform consisting of a Node.js/Express API and Android client, with
-                        MongoDB used for persistent music data. The API provides authentication and backend
-                        services consumed by the mobile application.
-                    </p>
-                    <h4 class="project-subheading">Engineering Highlights</h4>
-                    <div class="engineering-highlights">
-                        <article>
-                            <h5>Authentication &amp; API access</h5>
-                            <p>JWT-based authentication for protected API access.</p>
-                        </article>
-                        <article>
-                            <h5>Music data management</h5>
-                            <p>Designed API flows for uploading and managing music metadata and persisted data.</p>
-                        </article>
-                        <article>
-                            <h5>Mobile integration</h5>
-                            <p>Connected the Android client with backend APIs and the MongoDB persistence layer.</p>
-                        </article>
-                        <article>
-                            <h5>File handling</h5>
-                            <p>Implemented multipart file handling with Multer for music uploads.</p>
-                        </article>
-                    </div>
-                    <p class="project-tech"><strong>Tech</strong></p>
-                    <ul class="tech-tags" aria-label="Technologies used">
-                        <li>Node.js</li>
-                        <li>Express.js</li>
-                        <li>MongoDB</li>
-                        <li>Multer</li>
-                        <li>JWT</li>
-                        <li>Java</li>
-                    </ul>
-                    <div class="project-links">
-                        <span class="repo-links">
-                            <strong>GitHub:</strong>
-                            <a href="https://github.com/KKBhati07/Alphabet-Music-API" target="_blank" rel="noopener">API</a>
-                            <span class="repo-sep" aria-hidden="true">|</span>
-                            <a href="https://github.com/KKBhati07/Alphabet-Music" target="_blank" rel="noopener">Android App</a>
-                        </span>
-                    </div>
-                </article>
-            </div>
-        </section>
-
-        <!-- Engineering Notes
-             Planned detail pages (add when written; do not create empty stubs):
-             notes/retry-circuit-breaker-fallback.html
-             notes/jwt-redis-session.html
-             notes/s3-presigned-uploads.html
-             notes/constraint-scheduling.html
-             notes/database-optimization.html
-        -->
         <section id="engineering-notes" class="section-block">
             <div class="content-wrap">
-                <div class="reveal">
+                <div class="section-head reveal">
                     <span class="section-eyebrow">Writing</span>
                     <h2>Engineering Notes</h2>
-                    <p class="section-lead">
-                        Write-ups on backend problems I've actually run into — debugging, authentication,
-                        reliability, and the architectural decisions and trade-offs behind each fix.
-                    </p>
+                    <p class="section-lead">Write-ups on backend problems I've actually run into — debugging, authentication, reliability, and the architectural decisions and trade-offs behind each fix.</p>
                 </div>
 
                 <div class="notes-grid">
@@ -470,8 +249,8 @@
                         <p class="note-category">Authentication &amp; Backend Architecture</p>
                         <h3>JWT + Redis Session Validation</h3>
                         <p>
-                            A valid JWT doesn't mean a session should still be trusted. Adding Redis-backed
-                            session validation closed that gap without giving up the speed of stateless tokens.
+                            A valid JWT doesn't mean a session should still be trusted. A Redis cache keeps that
+                            check off the database on most requests, and PostgreSQL stays the source of truth.
                         </p>
                         <p class="note-card-action">
                             <a class="note-card-cta" href="notes/jwt-redis-session.html">Read Note</a>
@@ -483,7 +262,7 @@
                         <h3>Retry vs Circuit Breaker vs Fallback</h3>
                         <p>
                             Retries, circuit breakers, and fallbacks answer different questions when a dependency
-                            starts failing — picking the wrong one can turn a blip into an outage.
+                            starts failing. Picking the wrong one can turn a blip into an outage.
                         </p>
                         <p class="note-card-action">
                             <a class="note-card-cta" href="notes/retry-circuit-breaker-fallback.html">Read Note</a>
@@ -494,8 +273,8 @@
                         <p class="note-category">AWS &amp; Backend Architecture</p>
                         <h3>S3 Presigned Uploads</h3>
                         <p>
-                            How direct-to-S3 uploads reduce backend load, with retry handling and backend
-                            fallback for failed uploads.
+                            How direct-to-S3 uploads keep image bytes off the API, with retries on the same URL
+                            and an API fallback for profile photos.
                         </p>
                         <p class="note-card-action">
                             <a class="note-card-cta" href="notes/s3-presigned-uploads.html">Read Note</a>
@@ -531,113 +310,93 @@
             </div>
         </section>
 
-        <!-- About -->
-        <section id="about" class="section-block">
-            <div class="content-wrap reveal">
-                <span class="section-eyebrow">About</span>
-                <h2>About Me</h2>
-                <p>
-                    I'm a full-stack engineer focused on building production systems that solve real engineering problems.
-                </p>
-                <p>
-                    My work spans backend architecture, API design, distributed services, authentication, scheduling and optimization, and production infrastructure. I enjoy working on problems where reliability, performance, and maintainability matter as much as getting the feature working.
-                </p>
-                <p>
-                    The work I find most interesting is usually diagnostic. On MarketMate, session validation was functionally correct but querying PostgreSQL on nearly every request; the fix was deciding what belonged on the common path and what belonged in the fallback. On the Auto Planner, a greedy assignment strategy produced schedules that looked reasonable per booking and poor overall, which is what pushed the problem toward a constraint solver.
-                </p>
-                <p>
-                    I'm particularly interested in understanding why a system behaves the way it does, finding the bottleneck or architectural constraint, and then designing a solution that is practical to operate and maintain.
-                </p>
+        <section id="about" class="section-block section-band">
+            <div class="content-wrap">
+                <div class="section-head reveal">
+                    <span class="section-eyebrow">About</span>
+                    <h2>About Me</h2>
+                </div>
+                <div class="two-column reveal">
+                    <div class="prose">
+                        <p class="lead">I'm a full-stack engineer focused on building production systems that solve real engineering problems.</p>
+                        <p>My work spans backend architecture, API design, distributed services, authentication, scheduling and optimization, and production infrastructure. I enjoy working on problems where reliability, performance, and maintainability matter as much as getting the feature working.</p>
+                        <p>The work I find most interesting is usually diagnostic. On MarketMate, session validation was functionally correct but querying PostgreSQL on nearly every request; the fix was deciding what belonged on the common path and what belonged in the fallback. On the Auto Planner, a greedy assignment strategy produced schedules that looked reasonable per booking and poor overall, which is what pushed the problem toward a constraint solver.</p>
+                    </div>
+                    <aside class="panel" aria-labelledby="how-i-work">
+                        <h3 id="how-i-work">How I work</h3>
+                        <ol class="steps">
+                            <li>Understand why a system behaves the way it does.</li>
+                            <li>Find the bottleneck or architectural constraint.</li>
+                            <li>Design a solution that is practical to operate and maintain.</li>
+                        </ol>
+                    </aside>
+                </div>
             </div>
         </section>
 
         <section id="tech-stack" class="section-block">
-            <div class="content-wrap reveal">
-                <span class="section-eyebrow">Skills</span>
-                <h2>Tech Stack</h2>
-
-                <div class="skills-grid">
-                    <div class="skill-group">
+            <div class="content-wrap">
+                <div class="section-head reveal">
+                    <span class="section-eyebrow">Skills</span>
+                    <h2>Tech Stack</h2>
+                </div>
+                <div class="reveal">
+                    <h3 class="visually-hidden">Core skills</h3>
+                    <ul class="core-skills" aria-label="Core skills"><li>Java</li><li>Spring Boot</li><li>PostgreSQL</li><li>Redis</li><li>Timefold</li><li>Angular</li><li>Docker</li><li>NestJS</li></ul>
+                    <div class="skill-rows">
+                    <div class="skill-row">
+                        <h3>Languages</h3>
+                        <ul class="tech-tags" aria-label="Languages"><li>Java</li><li>TypeScript</li><li>JavaScript</li><li>Python</li><li>SQL</li></ul>
+                    </div>
+                    <div class="skill-row">
                         <h3>Backend</h3>
-                        <ul class="tech-tags">
-                            <li>Spring Boot</li>
-                            <li>NestJS</li>
-                            <li>Node.js</li>
-                            <li>Express.js</li>
-                            <li>REST APIs</li>
-                            <li>JPA</li>
-                            <li>Hibernate</li>
-                            <li>JWT</li>
-                            <li>Java</li>
-                        </ul>
+                        <ul class="tech-tags" aria-label="Backend skills"><li>Spring Boot</li><li>NestJS</li><li>Node.js</li><li>Express.js</li><li>Django</li><li>REST APIs</li><li>WebSockets</li><li>JPA/Hibernate</li><li>JWT</li><li>Resilience4j</li></ul>
                     </div>
-                    <div class="skill-group">
-                        <h3>Database &amp; Cache</h3>
-                        <ul class="tech-tags">
-                            <li>PostgreSQL</li>
-                            <li>MongoDB</li>
-                            <li>Redis</li>
-                        </ul>
+                    <div class="skill-row">
+                        <h3>Databases &amp; Caching</h3>
+                        <ul class="tech-tags" aria-label="Databases &amp; Caching skills"><li>PostgreSQL</li><li>Redis</li><li>MongoDB</li><li>MySQL</li></ul>
                     </div>
-                    <div class="skill-group">
-                        <h3>Optimization &amp; Scheduling</h3>
-                        <ul class="tech-tags">
-                            <li>Greedy Algorithms</li>
-                            <li>Vehicle Routing Problem (VRP)</li>
-                            <li>Timefold</li>
-                        </ul>
+                    <div class="skill-row">
+                        <h3>Optimization</h3>
+                        <ul class="tech-tags" aria-label="Optimization skills"><li>Timefold</li><li>Vehicle Routing (VRP)</li><li>Constraint modeling</li><li>Greedy heuristics</li></ul>
                     </div>
-                    <div class="skill-group">
-                        <h3>Infrastructure &amp; DevOps</h3>
-                        <ul class="tech-tags">
-                            <li>Docker</li>
-                            <li>Docker Compose</li>
-                            <li>Multi-stage builds</li>
-                            <li>GitHub Actions</li>
-                            <li>Maven</li>
-                            <li>AWS S3</li>
-                            <li>AWS SES</li>
-                            <li>Resilience4j</li>
-                        </ul>
-                    </div>
-                    <div class="skill-group">
-                        <h3>Deployment &amp; Observability</h3>
-                        <ul class="tech-tags">
-                            <li>Render</li>
-                            <li>Netlify</li>
-                            <li>Custom domains &amp; SSL</li>
-                            <li>CORS/CSP</li>
-                            <li>Prometheus</li>
-                            <li>Grafana</li>
-                        </ul>
-                    </div>
-                    <div class="skill-group">
+                    <div class="skill-row">
                         <h3>Frontend</h3>
-                        <ul class="tech-tags">
-                            <li>Angular</li>
-                            <li>TypeScript</li>
-                            <li>SCSS</li>
-                            <li>Nx</li>
-                        </ul>
+                        <ul class="tech-tags" aria-label="Frontend skills"><li>Angular</li><li>React</li><li>Nx</li><li>SCSS</li></ul>
+                    </div>
+                    <div class="skill-row">
+                        <h3>Cloud &amp; DevOps</h3>
+                        <ul class="tech-tags" aria-label="Cloud &amp; DevOps skills"><li>AWS EC2</li><li>AWS S3</li><li>AWS CloudFront</li><li>AWS SES</li><li>Terraform</li><li>Docker</li><li>Docker Compose</li><li>Nginx</li><li>GitHub Actions</li><li>Render</li><li>Netlify</li></ul>
+                    </div>
+                    <div class="skill-row">
+                        <h3>Monitoring</h3>
+                        <ul class="tech-tags" aria-label="Monitoring skills"><li>Prometheus</li><li>Grafana</li></ul>
+                    </div>
+                    <div class="skill-row">
+                        <h3>Tools</h3>
+                        <ul class="tech-tags" aria-label="Tools"><li>Claude Code</li><li>Cursor</li><li>Codex</li><li>IntelliJ IDEA</li><li>WebStorm</li><li>VS Code</li></ul>
+                    </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section id="contact" class="section-block">
-            <div class="content-wrap reveal">
-                <span class="section-eyebrow">Contact</span>
-                <h2>Open to Backend and Full-Stack Engineering Roles</h2>
-                <p>
-                    I’m looking for work on backend-heavy systems — APIs, distributed services, scheduling and optimization, authentication, and performance. I’m also happy to talk through a specific technical problem without a role attached.
-                </p>
-                <p>
-                    If you’d like to get in touch, feel free to reach out through email or connect with me on GitHub and LinkedIn.
-                </p>
-                <div class="contact-actions">
-                    <a class="button button-primary" href="mailto:kk.bhatii.007@gmail.com">Email</a>
-                    <a class="button button-outline" href="https://github.com/KKBhati07" target="_blank" rel="noopener">GitHub</a>
-                    <a class="button button-outline" href="https://www.linkedin.com/in/kanishk-bhati-39ab9a23a/" target="_blank" rel="noopener">LinkedIn</a>
+        <section id="contact" class="section-block section-contact">
+            <div class="content-wrap two-column reveal">
+                <div class="prose">
+                    <span class="section-eyebrow">Contact</span>
+                    <h2>Open to Backend and Full-Stack Engineering Roles</h2>
+                    <p>I’m looking for work on backend-heavy systems — APIs, distributed services, scheduling and optimization, authentication, and performance. I’m also happy to talk through a specific technical problem without a role attached.</p>
+                    <p>If you’d like to get in touch, feel free to reach out through email or connect with me on GitHub and LinkedIn.</p>
+                </div>
+                <div class="panel contact-panel">
+                    <p class="contact-label">Email</p>
+                    <a class="contact-email" href="mailto:kk.bhatii.007@gmail.com">kk.bhatii.007@gmail.com</a>
+                    <div class="contact-actions">
+                        <a class="button button-primary" href="mailto:kk.bhatii.007@gmail.com">Email</a>
+                        <a class="button button-outline" href="https://github.com/KKBhati07" target="_blank" rel="noopener">GitHub</a>
+                        <a class="button button-outline" href="https://www.linkedin.com/in/kanishk-bhati-39ab9a23a/" target="_blank" rel="noopener">LinkedIn</a>
+                    </div>
                 </div>
             </div>
         </section>
@@ -645,22 +404,12 @@
 
     <footer class="site-footer">
         <div class="content-wrap">
-          <p>
-            Built by Kanishk Bhati ·
-            <a href="https://github.com/KKBhati07/KKBhati07.github.io" target="_blank" rel="noopener">source on GitHub</a>
-          </p>
+            <p>
+                Built by Kanishk Bhati ·
+                <a href="https://github.com/KKBhati07/KKBhati07.github.io" target="_blank" rel="noopener">source on GitHub</a>
+            </p>
         </div>
-      </footer>
-
-    <div id="image-lightbox" class="image-lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Expanded project image">
-        <button type="button" class="lightbox-button lightbox-close" id="lightbox-close" aria-label="Close image viewer">&times;</button>
-        <button type="button" class="lightbox-button lightbox-prev" id="lightbox-prev" aria-label="Previous image">&#10094;</button>
-        <div class="lightbox-stage">
-            <img id="lightbox-image" src="" alt="">
-            <p id="lightbox-caption" class="lightbox-caption"></p>
-        </div>
-        <button type="button" class="lightbox-button lightbox-next" id="lightbox-next" aria-label="Next image">&#10095;</button>
-    </div>
+    </footer>
 
     <script src="assets/js/script.js"></script>
 </body>
