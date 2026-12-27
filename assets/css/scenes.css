@@ -85,7 +85,7 @@
     font-size: 0.8125rem;
 }
 
-/* System map */
+/* Node diagrams: system map and call flow */
 
 .scene-3d__legend {
     display: flex;
@@ -137,7 +137,7 @@
     }
 }
 
-.scene-3d--system-map .scene-3d__caption {
+.scene-3d--diagram .scene-3d__caption {
     min-height: 2.7em;
     text-align: center;
 }

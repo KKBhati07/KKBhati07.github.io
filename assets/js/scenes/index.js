@@ -2,6 +2,7 @@
 const SCENES = {
     'system-map': () => import('./system-map.js'),
     'route-planner': () => import('./route-planner.js'),
+    'call-flow': () => import('./call-flow.js'),
 };
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');

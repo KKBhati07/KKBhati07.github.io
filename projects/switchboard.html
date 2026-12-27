@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="An AI assistant that answers and screens forwarded phone calls and shows a live transcript. A personal project in development.">
+    <title>Switchboard | Kanishk Bhati</title>
+    <link rel="canonical" href="https://kkbhati07.github.io/projects/switchboard.html">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Kanishk Bhati">
+    <meta property="og:title" content="Switchboard">
+    <meta property="og:description" content="An AI assistant that answers and screens forwarded phone calls and shows a live transcript. A personal project in development.">
+    <meta property="og:url" content="https://kkbhati07.github.io/projects/switchboard.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Switchboard">
+    <meta name="twitter:description" content="An AI assistant that answers and screens forwarded phone calls and shows a live transcript. A personal project in development.">
+
+    <meta name="theme-color" content="#0a0f1c">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="mask-icon" href="../assets/favicon.svg" color="#0f766e">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/scenes.css">
+    <script type="module" src="../assets/js/scenes/index.js"></script>
+    <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="scroll-progress" aria-hidden="true"></div>
+
+    <header class="site-header">
+        <div class="content-wrap">
+            <nav class="site-navigation" aria-label="Primary navigation">
+                <a class="brand-mark" href="../index.html">Kanishk Bhati</a>
+                <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="primary-navigation" aria-label="Menu">
+                    <span class="nav-toggle-bar" aria-hidden="true"></span>
+                    <span class="nav-toggle-bar" aria-hidden="true"></span>
+                    <span class="nav-toggle-bar" aria-hidden="true"></span>
+                </button>
+                <ul class="navigation-list" id="primary-navigation">
+                    <li><a class="is-active" aria-current="true" href="../index.html#projects">Work</a></li>
+                    <li><a href="../index.html#experience">Experience</a></li>
+                    <li><a href="../index.html#engineering-notes">Notes</a></li>
+                    <li><a href="../index.html#about">About</a></li>
+                    <li><a href="../index.html#contact">Contact</a></li>
+                    <li class="nav-resume"><a class="button button-outline button-sm" href="../assets/resume/kanishk_bhati_resume_2026.pdf" download>Resume</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+        <header class="note-article-header case-header">
+            <div class="content-wrap">
+                <a class="note-back-link" href="../index.html#projects">← All work</a>
+                <p class="note-category">AI Voice Call Screening</p>
+                <h1>Switchboard</h1>
+                <p class="note-article-meta">Personal project · Full-stack · In development</p>
+            </div>
+        </header>
+
+        <article class="case-body">
+            <section class="case-section">
+                <div class="content-wrap case-row">
+                    <h2>Overview</h2>
+                    <div class="case-content">
+                        <p>Switchboard is an AI assistant that answers and screens forwarded phone calls on your behalf. It talks to the caller and shows you a live transcript.</p>
+                        <p>It is a personal project I started in October 2026. The source is in a private repository.</p>
+                    </div>
+                </div>
+            </section>
+            <section class="case-section case-section--band">
+                <div class="content-wrap case-row">
+                    <h2>Why this is technically interesting</h2>
+                    <div class="case-content">
+                        <p>A phone call is live. The caller is waiting while speech is transcribed, a reply is generated and it is spoken back, so audio latency matters.</p>
+                        <p>The telephony side is not tidy either: provider callbacks can be retried or duplicated, and the call record still has to come out right.</p>
+                        <p>And the design has one number shared by many accounts, so the system has to know whose call it is before anything answers.</p>
+                    </div>
+                </div>
+            </section>
+            <section class="case-section">
+                <div class="content-wrap">
+                    <h2>Architecture</h2>
+                    <div class="scene scene-system" data-scene="call-flow">
+                        <div class="scene-fallback">
+                            <svg class="system-map-svg" viewBox="0 0 720 620" role="img" aria-label="Switchboard call flow. A caller rings your phone, and carrier forwarding sends the call to LiveKit after the API has screened it. LiveKit exchanges audio with the voice agent and sends the live transcript to the web app and mobile app. The API routes the call and dispatches the agent. The voice agent sends final transcript segments and the end reason to the API. The web app and mobile app call the API over REST. The API stores data in PostgreSQL. The web app uploads profile pictures to S3 with a presigned URL." preserveAspectRatio="xMidYMid meet">
+                                <path class="map-edge" d="M80 50L304 50"/><path class="map-edge" d="M304 50L381 182"/><path class="map-edge" d="M381 182L209 296"/><path class="map-edge map-fallback" d="M381 182Q640 190 639 398"/><path class="map-edge map-fallback" d="M381 182L458 314"/><path class="map-edge map-monitor" d="M321 446L381 182"/><path class="map-edge map-monitor" d="M209 296L321 446"/><path class="map-edge map-monitor" d="M639 398L321 446"/><path class="map-edge map-monitor" d="M458 314L321 446"/><path class="map-edge map-monitor" d="M321 446L304 578"/><path class="map-edge map-monitor" d="M639 398L527 536"/>
+                                <rect class="map-depth" x="33" y="37" width="108" height="44" rx="10"/><rect class="map-node map-app" x="26" y="28" width="108" height="44" rx="10"/><text x="80" y="57" text-anchor="middle">Caller</text><rect class="map-depth" x="239" y="37" width="144" height="44" rx="10"/><rect class="map-node map-app" x="232" y="28" width="144" height="44" rx="10"/><text x="304" y="57" text-anchor="middle">Your phone</text><rect class="map-depth" x="326" y="169" width="124" height="44" rx="4"/><rect class="map-node map-svc" x="319" y="160" width="124" height="44" rx="4"/><text x="381" y="189" text-anchor="middle">LiveKit</text><rect class="map-depth" x="142" y="283" width="148" height="44" rx="4"/><rect class="map-node map-svc" x="135" y="274" width="148" height="44" rx="4"/><text x="209" y="303" text-anchor="middle">Voice agent</text><rect class="map-depth" x="274" y="433" width="108" height="44" rx="4"/><rect class="map-node map-svc" x="267" y="424" width="108" height="44" rx="4"/><text x="321" y="453" text-anchor="middle">API</text><rect class="map-depth" x="584" y="385" width="124" height="44" rx="10"/><rect class="map-node map-app" x="577" y="376" width="124" height="44" rx="10"/><text x="639" y="405" text-anchor="middle">Web app</text><rect class="map-depth" x="393" y="301" width="144" height="44" rx="10"/><rect class="map-node map-app" x="386" y="292" width="144" height="44" rx="10"/><text x="458" y="321" text-anchor="middle">Mobile app</text><rect class="map-depth" x="243" y="565" width="136" height="44" rx="22"/><rect class="map-node map-store" x="236" y="556" width="136" height="44" rx="22"/><text x="304" y="585" text-anchor="middle">PostgreSQL</text><rect class="map-depth" x="480" y="523" width="108" height="44" rx="12"/><rect class="map-node map-aws" x="473" y="514" width="108" height="44" rx="12"/><text x="527" y="543" text-anchor="middle">S3</text>
+                                <text class="map-layer" x="80" y="130" text-anchor="middle">PHONE</text><text class="map-layer" x="80" y="400" text-anchor="middle">SERVICES</text><text class="map-layer" x="639" y="300" text-anchor="middle">APPS</text><text class="map-layer" x="110" y="583" text-anchor="middle">DATA</text>
+                            </svg>
+                        </div>
+                    </div>
+                    <p class="scene-caption scene-caption--system">Solid lines are call audio, dashed is the live transcript, dotted is data.</p>
+                    <h3 class="connections-title">Connections by layer</h3>
+                    <dl class="connections">
+                        <div>
+                            <dt>Phone</dt>
+                            <dd>The caller rings your mobile number.</dd>
+                            <dd>Your carrier’s conditional forwarding sends the forwarded call from your phone to one shared number, which leads to a LiveKit room over SIP. The API screens the call before it reaches LiveKit.</dd>
+                        </div>
+                        <div>
+                            <dt>Services</dt>
+                            <dd>The API identifies which user the call was forwarded from, decides whether to accept it, then routes it to a room and dispatches the agent.</dd>
+                            <dd>LiveKit and the voice agent exchange call audio in both directions.</dd>
+                            <dd>LiveKit sends the live transcript over its data channel to the web app and the mobile app.</dd>
+                            <dd>The voice agent sends final transcript segments and the end reason to the API.</dd>
+                        </div>
+                        <div>
+                            <dt>Apps</dt>
+                            <dd>The web app and the mobile app call the API over REST.</dd>
+                            <dd>The web app uploads profile pictures to S3 with a presigned URL.</dd>
+                        </div>
+                        <div>
+                            <dt>Data</dt>
+                            <dd>The API stores accounts, call records, answer rules and transcripts in PostgreSQL.</dd>
+                            <dd>S3 holds profile pictures in private storage.</dd>
+                        </div>
+                    </dl>
+                </div>
+            </section>
+            <section class="case-section case-section--band">
+                <div class="content-wrap case-row">
+                    <h2>Engineering Highlights</h2>
+                    <div class="case-content">
+                        <div class="engineering-highlights">
+                            <article><h3>One number, many owners</h3><p>Every account forwards to the same number. The API works out the owner from the number that forwarded the call, not the caller’s, then decides whether to accept it using that user’s answer rules and lists. Each registered number belongs to one account.</p></article>
+                            <article><h3>Repeated callbacks</h3><p>Provider callbacks can be retried or duplicated. Each provider call still gets one call record and one agent dispatch, and the final status and end time stay stable.</p></article>
+                            <article><h3>How a call ends</h3><p>If the caller leaves before the agent is ready, the call is recorded as missed. After that, it is recorded as answered and the captured transcript is kept. Calls have a maximum duration, and the agent tries to close politely before it. A cleanup command reconciles stale calls.</p></article>
+                            <article><h3>Voice agent</h3><p>A Python LiveKit agent runs speech-to-text, a language model and text-to-speech, with voice activity detection. It saves final transcript segments to the API over HTTP.</p></article>
+                            <article><h3>Transcripts you can read</h3><p>The original text is stored. You can choose the script you read it in, and the conversion is deterministic and happens on the client, so stored data never changes.</p></article>
+                            <article><h3>API and sign-in</h3><p>Django REST Framework on ASGI, with signature checks on telephony webhooks. Sign-in by email or Google uses JWT access tokens with rotating refresh tokens. URLs carry public UUIDs, numeric keys stay internal, and call history uses cursor pagination.</p></article>
+                            <article><h3>Shared web and mobile logic</h3><p>Shared TypeScript packages hold the core logic, a hand-written typed API client and Zod validation, so both apps handle calls and transcripts the same way. The API, agent, apps, shared packages, contracts and infrastructure live in one monorepo.</p></article>
+                            <article><h3>Uploads and tests</h3><p>Profile pictures upload straight to private S3 with presigned URLs, and the API checks the file before accepting it. The API, agent, web and mobile code have automated tests.</p></article>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="case-section">
+                <div class="content-wrap case-row">
+                    <h2>Where it stands</h2>
+                    <div class="case-content">
+                        <p>Switchboard is in development. It runs locally with Docker Compose.</p>
+                        <p>The AWS setup is defined in Terraform: EC2, S3, CloudFront, IAM and monitoring alarms, with Nginx in front of the API.</p>
+                    </div>
+                </div>
+            </section>
+            <section class="case-section case-section--band">
+                <div class="content-wrap case-row">
+                    <h2>Tech</h2>
+                    <div class="case-content">
+                        <ul class="tech-tags" aria-label="Technologies used"><li>Python</li><li>LiveKit</li><li>Django REST Framework</li><li>PostgreSQL</li><li>React</li><li>TypeScript</li><li>Vite</li><li>TanStack Query</li><li>Zustand</li><li>Tailwind CSS</li><li>React Native</li><li>Expo</li><li>Zod</li><li>Docker Compose</li><li>Terraform</li><li>AWS</li><li>Nginx</li></ul>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="case-next content-wrap" aria-label="More projects">
+                <a class="note-back-link" href="../index.html#projects">← Back to all work</a>
+                <a class="case-next-link" href="auto-planner.html"><span>Next project</span><strong>Intelligent Auto Planner →</strong></a>
+            </nav>
+        </article>
+    </main>
+
+    <footer class="site-footer">
+        <div class="content-wrap">
+            <p>
+                Built by Kanishk Bhati ·
+                <a href="https://github.com/KKBhati07/KKBhati07.github.io" target="_blank" rel="noopener">source on GitHub</a>
+            </p>
+        </div>
+    </footer>
+
+    <script src="../assets/js/script.js"></script>
+</body>
+</html>

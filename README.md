@@ -19,12 +19,12 @@ https://KKBhati07.github.io
 
 ```
 index.html                 Home: hero, work, experience, notes, about, skills, contact
-projects/                  Case studies: Auto Planner, MarketMate, Alphabet Music API
+projects/                  Case studies: MarketMate, Switchboard, Auto Planner, Alphabet Music API
 notes/                     Engineering notes
 assets/css/style.css       Site styles
 assets/css/scenes.css      3D scene styles
 assets/js/script.js        Navigation, scroll progress, reveal, image lightbox
-assets/js/scenes/          3D scenes (system map, route planner)
+assets/js/scenes/          3D scenes (system map, call flow, route planner)
 assets/vendor/three/       Vendored Three.js
 assets/images/             Project screenshots and social preview image
 assets/resume/             Resume PDF
@@ -34,7 +34,7 @@ assets/resume/             Resume PDF
 
 - Dark theme with a scroll progress bar and active-section navigation
 - Project cards linking to separate case study pages, with an image lightbox
-- 3D MarketMate system map (home and case study) and route planner scenes, with static SVG fallbacks
+- 3D MarketMate system map (home and case study), Switchboard call flow and route planner scenes, with static SVG fallbacks
 - Keyboard support, reduced-motion support, and content that stays readable without JavaScript
 
 ## Projects Overview
@@ -66,6 +66,14 @@ Music management backend with Android client integration.
 - MongoDB
 - JWT authentication
 - Android app consumes API and persists data
+
+### Switchboard
+
+An AI assistant that answers and screens forwarded phone calls and shows a live transcript. Personal project, in development, in a private repository.
+
+- Python LiveKit voice agent, Django REST Framework API, PostgreSQL
+- React web app and React Native (Expo) mobile app with shared TypeScript packages
+- Docker Compose locally; AWS infrastructure defined in Terraform
 
 ## Run Locally
 
