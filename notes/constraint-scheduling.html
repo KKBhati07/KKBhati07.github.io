@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Why greedy assignment falls short for inspector scheduling, and how modeling constraints and penalties for a solver such as Timefold changes the problem.">
+    <title>Constraint-Based Scheduling | Kanishk Bhati</title>
+    <link rel="canonical" href="https://kkbhati07.github.io/notes/constraint-scheduling.html">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Kanishk Bhati">
+    <meta property="og:title" content="Constraint-Based Scheduling">
+    <meta property="og:description" content="Why greedy assignment falls short for inspector scheduling, and how modeling constraints and penalties for a solver such as Timefold changes the problem.">
+    <meta property="og:url" content="https://kkbhati07.github.io/notes/constraint-scheduling.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Constraint-Based Scheduling">
+    <meta name="twitter:description" content="Why greedy assignment falls short for inspector scheduling, and how modeling constraints and penalties for a solver such as Timefold changes the problem.">
+
+    <meta name="theme-color" content="#0a0f1c">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="mask-icon" href="../assets/favicon.svg" color="#0f766e">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="scroll-progress" aria-hidden="true"></div>
+
+    <header class="site-header">
+        <div class="content-wrap">
+            <nav class="site-navigation" aria-label="Primary navigation">
+                <a class="brand-mark" href="../index.html">Kanishk Bhati</a>
+                <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="primary-navigation" aria-label="Menu">
+                    <span class="nav-toggle-bar" aria-hidden="true"></span>
+                    <span class="nav-toggle-bar" aria-hidden="true"></span>
+                    <span class="nav-toggle-bar" aria-hidden="true"></span>
+                </button>
+                <ul class="navigation-list" id="primary-navigation">
+                    <li><a href="../index.html#projects">Work</a></li>
+                    <li><a href="../index.html#experience">Experience</a></li>
+                    <li><a class="is-active" aria-current="true" href="../index.html#engineering-notes">Notes</a></li>
+                    <li><a href="../index.html#about">About</a></li>
+                    <li><a href="../index.html#contact">Contact</a></li>
+                    <li class="nav-resume"><a class="button button-outline button-sm" href="../assets/resume/kanishk_bhati_resume_2027.pdf" download>Resume</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+        <header class="note-article-header">
+            <div class="content-wrap">
+                <a class="note-back-link" href="../index.html#engineering-notes">← Engineering Notes</a>
+                <p class="note-category">Optimization &amp; Backend Systems</p>
+                <h1>Constraint-Based Scheduling</h1>
+                <p class="note-article-subtitle">
+                    Assigning inspectors to bookings looks like a matter of picking the closest person each
+                    time. A schedule can look sensible booking by booking and still be poor as a whole.
+                </p>
+                <p class="note-article-meta">Engineering Note · Auto Planner · 5 min read</p>
+            </div>
+        </header>
+
+        <article class="note-article-body">
+            <div class="content-wrap note-article-content">
+                <aside class="note-summary" aria-labelledby="key-points">
+                    <h2 id="key-points">Key points</h2>
+                    <ul>
+                        <li>Greedy assignment makes good local choices that can add up to a poor plan.</li>
+                        <li>A constraint solver needs a description of what makes a plan valid and what makes it good, not a sequence of assignment steps.</li>
+                        <li>Unassigned work, stopping rules and re-planning are design decisions, not details to leave for later.</li>
+                    </ul>
+                </aside>
+
+                <h2>The problem</h2>
+                <p>
+                    An inspection platform has bookings that need inspectors. The planner behind it is a Spring
+                    Boot service with PostgreSQL, built at 28One. Source code and internal details are not
+                    public, so this note stays with the general shape of the problem.
+                </p>
+                <p>
+                    It is tempting to treat assignment as sorting: rank the inspectors for each booking and
+                    take the top one. It is really a combination problem. Giving a booking to one inspector
+                    changes where that person is, how much time they have left and what every other booking
+                    will cost. The choices cannot be judged one at a time.
+                </p>
+
+                <h2>Where greedy goes wrong</h2>
+                <p>
+                    The first version of the planner was a greedy heuristic. It assigned the nearest resource,
+                    prioritized by location using geospatial filtering, and could re-plan bookings that had
+                    already been approved.
+                </p>
+                <p>
+                    Here is a small example, made up for illustration. There are two inspectors and two
+                    bookings, and each inspector can take one booking. These are the travel times in minutes.
+                </p>
+                <div class="note-table" role="region" aria-label="Made-up travel times for two inspectors and two bookings" tabindex="0">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Inspector</th>
+                                <th scope="col">To Booking 1</th>
+                                <th scope="col">To Booking 2</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row">A</th>
+                                <td>10</td>
+                                <td>10</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">B</th>
+                                <td>15</td>
+                                <td>60</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>
+                    Greedy takes Booking 1 first and gives it to A, the closest at 10 minutes. That leaves B
+                    for Booking 2 at 60 minutes, for a total of 70. Sending B to Booking 1 (15) and A to
+                    Booking 2 (10) totals 25. The first choice looked right on its own and made the second one
+                    expensive.
+                </p>
+                <p>
+                    Greedy still deserves credit. It is simple, fast and easy to explain, and it was a
+                    sensible first version. But its schedules looked reasonable booking by booking and poor
+                    overall, and that is what pushed the move to a solver.
+                </p>
+
+                <h2>Describing the problem instead of the steps</h2>
+                <p>
+                    Version 2 uses Timefold for vehicle-routing optimization. With a solver you stop writing
+                    the steps that build a schedule. You state what makes a plan valid and what makes it good,
+                    and the solver searches for a plan that does well against those statements.
+                </p>
+                <div class="flow-diagram flow-diagram--row" role="img" aria-label="Bookings and inspectors feed a constraint model, the solver searches for a plan, and the result is an allocation.">
+                    <p class="flow-title">From input to allocation</p>
+                    <div class="flow-steps">
+                        <div class="flow-step">Bookings and inspectors</div>
+                        <div class="flow-arrow" aria-hidden="true">↓</div>
+                        <div class="flow-step">Constraint model</div>
+                        <div class="flow-arrow" aria-hidden="true">↓</div>
+                        <div class="flow-step">Solver</div>
+                        <div class="flow-arrow" aria-hidden="true">↓</div>
+                        <div class="flow-step">Allocation</div>
+                    </div>
+                </div>
+                <p>
+                    In Timefold terms, the things the solver may change are planning variables, which belong
+                    to planning entities. Routing models typically use a list variable: each vehicle, here an
+                    inspector, has an ordered list of visits. A construction heuristic builds a first plan,
+                    then local search keeps changing it to find better ones. The result is the best plan found
+                    in the time available, not a proven optimum.
+                </p>
+                <p>These are the things the planner models.</p>
+                <div class="note-table" role="region" aria-label="Modeled constraints and the question each asks" tabindex="0">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Modeled</th>
+                                <th scope="col">Question it asks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row">Travel time</th>
+                                <td>How long does it take to get from one visit to the next?</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Inspection duration</th>
+                                <td>How long is the inspector occupied once there?</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Schedule limits</th>
+                                <td>Does the work fit within the time allowed?</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Capacity limits</th>
+                                <td>Is this more than one inspector can take on?</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Unassigned bookings</th>
+                                <td>What does it cost to leave a booking out?</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>
+                    Timefold compares plans by score, usually split into hard and soft parts. A plan that
+                    breaks a hard constraint is infeasible. A soft constraint expresses a preference, such as
+                    less travel. Hard scores are compared before soft ones, so no amount of saved travel makes
+                    up for breaking a hard rule.
+                </p>
+
+                <h2>Why unassigned bookings need a penalty</h2>
+                <p>
+                    Sometimes not everything fits. If the model says every booking must be assigned, the
+                    solver can only return a plan that breaks some limit. If leaving a booking out costs
+                    nothing, an emptier plan can look like the cheapest answer: no visit means no travel.
+                </p>
+                <p>
+                    A penalty sits between those two. Leaving a booking out is possible but expensive, so it
+                    happens only when fitting it in would be worse. Our planner penalizes unassigned bookings. In Timefold, a medium score level between hard and soft is commonly used
+                    for unassigned work.
+                </p>
+
+                <h2>Knowing when to stop</h2>
+                <p>
+                    Local search can almost always try another change, so it needs a rule for stopping. The
+                    planner uses two termination settings. A time limit (<code>spentLimit</code> in Timefold)
+                    caps the wait. An unimproved limit (<code>unimprovedSpentLimit</code>) stops early when no
+                    better plan has been found for a while.
+                </p>
+                <p>
+                    Used together, small problems can finish early and large ones still finish. The trade-off
+                    is between waiting and plan quality. A short limit answers sooner and may stop while
+                    improvements are still there to find. A long one costs more time, often for smaller gains.
+                </p>
+
+                <h2>Re-planning</h2>
+                <p>
+                    Approved bookings change. When they do, the planner has to recompute without treating
+                    existing commitments as disposable. Yesterday's plan is an input, not a blank page. In the
+                    service, REST endpoints trigger both planning and re-planning.
+                </p>
+                <p>
+                    A plan that is slightly better on paper but moves many confirmed visits may be worse for
+                    the people affected. In general there are two tools for this. Pinning keeps chosen
+                    assignments fixed while the solver works around them. A penalty on changes lets a visit
+                    move, but only when the gain justifies it.
+                </p>
+
+                <h2>Trade-offs</h2>
+                <div class="comparison-grid">
+                    <div class="comparison-panel">
+                        <h3>Greedy heuristic</h3>
+                        <ul>
+                            <li>Simple to build and test</li>
+                            <li>Fast and predictable</li>
+                            <li>Easy to explain why someone got a booking</li>
+                        </ul>
+                        <p>The cost: an early choice can make later ones much worse.</p>
+                    </div>
+                    <div class="comparison-panel">
+                        <h3>Constraint solver</h3>
+                        <ul>
+                            <li>Judges the plan as a whole</li>
+                            <li>Constraints are written down explicitly</li>
+                            <li>Can trade one booking's convenience for a better overall plan</li>
+                        </ul>
+                        <p>The cost: modeling work, scores to tune, a time budget and results that are harder to explain.</p>
+                    </div>
+                </div>
+                <p>
+                    Greedy can be enough when assignments barely affect each other, when there is plenty of
+                    spare capacity, or when an answer is needed immediately and a rough one is acceptable. I
+                    would reach for a solver once limits start to interact.
+                </p>
+                <p>
+                    There is no published before-and-after measurement of plan quality for this planner, so I
+                    am not claiming how much better the plans became.
+                </p>
+
+                <h2>What I took away</h2>
+                <p>
+                    The useful shift is from asking "who should take this booking?" to asking "what makes this
+                    whole plan good?" The second question forces limits and priorities into the open, where
+                    they can be discussed and changed.
+                </p>
+                <p>
+                    A solver only optimizes what you describe. If leaving a booking out or moving a confirmed
+                    visit has a real cost, the model has to say so.
+                </p>
+
+                <div class="note-related-project comparison-panel">
+                    <h3>Related Project</h3>
+                    <p>
+                        <a href="../projects/auto-planner.html"><strong>Intelligent Auto Planner →</strong></a>
+                    </p>
+                </div>
+
+                <footer class="note-article-footer">
+                    <nav class="case-next" aria-label="More notes">
+                        <a class="note-back-link" href="../index.html#engineering-notes">← All notes</a>
+                        <a class="case-next-link" href="jwt-redis-session.html"><span>Next note</span><strong>JWT + Redis Session Validation →</strong></a>
+                    </nav>
+                </footer>
+            </div>
+        </article>
+    </main>
+
+    <footer class="site-footer">
+        <div class="content-wrap">
+            <p>
+                Built by Kanishk Bhati ·
+                <a href="https://github.com/KKBhati07/KKBhati07.github.io" target="_blank" rel="noopener">source on GitHub</a>
+            </p>
+        </div>
+    </footer>
+    <script src="../assets/js/script.js"></script>
+</body>
+</html>
